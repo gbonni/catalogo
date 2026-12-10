@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <!-- ============================================================
-     Catálogo Bonniart · versão #22 (entrega #22)
+     Catálogo Bonniart · versão #28 (entrega #28)
+     #28: player do Spotify no canto direito do topo, à direita do botão Contato.
+     #27: player do Spotify no cabeçalho, entre BONNIART e Amigurumis
+          (em telas menores, botão de nota abre o player logo abaixo do topo).
+     #26: player do Spotify no topo, na abertura (entre o cabeçalho BONNIART e Amigurumis).
+     #25: player do Spotify fixo e compacto no canto inferior esquerdo (abre/recolhe).
+     #24: player do Spotify (álbum 3ukkRHDHbN8tNRPKsGZR1h) em "Quem somos", sem tocar sozinho.
+     #23: arraste do Koya com cache de quadros (giro direto) e carga do vídeo
+          confiável no F5 (nova tentativa automática antes do aviso).
      #22: abertura sem o quadro da logo; borboleta prateada como detalhe de fundo.
      #21: logo do topo sem círculo e nome BONNIART com a letra da própria logo.
      #20: repetição do vídeo do Koya sem "piscada" na virada do fim para o início.
@@ -103,7 +111,23 @@
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
   .ver{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--accent);border:1px solid var(--accent-line);background:var(--accent-soft);border-radius:999px;padding:2px 9px;flex-shrink:0}
   /* Topo: logo · categorias · Mais · Contato */
-  .top-in{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;grid-template-areas:"logo ver main more cta";align-items:center;column-gap:14px;height:68px}
+  .top-in{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto auto;grid-template-areas:"logo ver main more cta mus";align-items:center;column-gap:14px;height:68px}
+  /* Player do Spotify no topo: versão compacta (300×80) reduzida para 240×64 */
+  .trilha-btn{display:none;grid-area:mus;width:40px;height:40px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface);color:var(--accent);cursor:pointer;place-items:center;padding:0}
+  .trilha-btn svg{width:19px;height:19px}
+  .top.trilha-open .trilha-btn{background:var(--accent-soft);border-color:var(--accent-line)}
+  .hdr-player{grid-area:mus;width:240px;height:58px;border-radius:10px;overflow:hidden;background:#121212;border:1px solid var(--line)}
+  .hdr-player-in{width:300px;height:80px;transform:scale(.8);transform-origin:0 0;margin-top:-3px}
+  .hdr-player iframe{display:block;width:300px;height:80px;border:0;background:#121212}
+  @media (max-width:1199px){
+    .top-in{grid-template-columns:auto auto minmax(0,1fr) auto auto auto;grid-template-areas:"logo ver main more cta mus"}
+    .trilha-btn{display:grid}
+    /* painel logo abaixo do cabeçalho (o mesmo player: abrir/recolher não reinicia a música) */
+    .hdr-player{position:absolute;top:100%;left:0;right:0;width:auto;height:auto;margin:0;border-radius:0;border:0;border-bottom:1px solid var(--line);background:rgba(13,11,16,.97);padding:10px 16px 14px;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .15s,visibility .15s}
+    .top.trilha-open .hdr-player{visibility:visible;opacity:1;pointer-events:auto}
+    .hdr-player-in{width:auto;max-width:520px;height:80px;margin:0 auto;transform:none;border-radius:12px;overflow:hidden}
+    .hdr-player iframe{width:100%}
+  }
   .logo{grid-area:logo}.ver{grid-area:ver}
   .nav-main{grid-area:main;display:flex;justify-content:center;gap:4px;min-width:0}
   .nav-main a,.nav a{color:var(--ink-2);text-decoration:none;font-size:14px;font-weight:500;padding:8px 14px;border-radius:999px;white-space:nowrap;transition:color .15s,background .15s}
@@ -120,7 +144,7 @@
   .nav a{border-radius:10px;padding:11px 14px}
   @media (max-width:900px){
     html{scroll-padding-top:126px}
-    .top-in{height:auto;grid-template-columns:auto auto minmax(0,1fr) auto auto;grid-template-areas:"logo ver . cta more" "main main main main main";row-gap:6px;column-gap:10px;padding-top:10px;padding-bottom:8px}
+    .top-in{height:auto;grid-template-columns:auto auto minmax(0,1fr) auto auto auto;grid-template-areas:"logo ver . cta mus more" "main main main main main main";row-gap:6px;column-gap:10px;padding-top:10px;padding-bottom:8px}
     .more{position:static}
     .menu-btn{width:42px;height:42px;padding:0;justify-content:center;border-radius:12px;background:var(--surface)}
     .menu-btn .more-txt,.menu-btn .ico-chev{display:none}
@@ -132,6 +156,11 @@
   }
   @media (max-width:480px){
     .logo-word{display:none}
+  }
+  @media (max-width:380px){
+    .top-in{column-gap:7px}
+    .logo-mark{width:36px;height:36px}
+    .nav-cta{padding:9px 12px}
   }
   @media (max-width:360px){
     .nav-main a{font-size:12.5px;padding:7px 2px}
@@ -329,7 +358,22 @@
       <span class="logo-mark logo-img-mark" aria-hidden="true"></span>
       <span class="logo-word" aria-hidden="true"></span><span class="sr-only">Bonniart</span>
     </a>
-    <span class="ver" title="Versão do site">#22</span>
+    <span class="ver" title="Versão do site">#28</span>
+    <!-- Trilha do ateliê (Spotify) no canto direito do topo, à direita do Contato.
+         Não toca sozinho. Em telas menores, o botão de nota abre o player
+         logo abaixo do cabeçalho; recolher não para a música.
+         Para trocar o álbum, troque o código depois de /embed/album/ no src. -->
+    <button class="trilha-btn" type="button" aria-controls="hdr-player" aria-expanded="false" aria-label="Abrir trilha do ateliê">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+    </button>
+    <div class="hdr-player" id="hdr-player">
+      <div class="hdr-player-in">
+        <iframe title="Álbum no Spotify: trilha do ateliê Bonniart"
+          src="https://open.spotify.com/embed/album/3ukkRHDHbN8tNRPKsGZR1h?utm_source=generator&amp;theme=0"
+          width="300" height="80"
+          allow="clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+      </div>
+    </div>
     <!-- Sempre visíveis no topo: categorias principais -->
     <nav class="nav-main" aria-label="Categorias">
       <a href="#amigurumis">Amigurumis</a>
@@ -402,12 +446,11 @@
       <article class="card">
         <!-- TESTE DE VÍDEO: arquivo em videos/planeta-tierra-3d.mp4.
              Só visual: mudo, automático, sem barra de controles.
-             A repetição é feita pelo script (sem o atributo loop), que volta
-             ao início um pouco antes do fim e cobre a virada com o último
-             quadro, para não piscar.
+             Em loop: o script volta ao início um pouco antes do fim e cobre a
+             virada com o último quadro, para não piscar.
              Arraste na horizontal para girar para frente e para trás. -->
         <div class="vid" data-vid>
-          <video muted autoplay playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="Koya girando">
+          <video muted autoplay loop playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="Koya girando">
             <source src="videos/planeta-tierra-3d.mp4" type="video/mp4">
           </video>
           <canvas class="vid-cover" aria-hidden="true"></canvas>
@@ -843,7 +886,7 @@
 </button>
 
 <script>
-/* Catálogo Bonniart · versão #22 */
+/* Catálogo Bonniart · versão #28 */
 (function () {
   "use strict";
 
@@ -928,94 +971,241 @@
     Array.prototype.forEach.call(boxes, function (box) {
       var video = box.querySelector("video");
       var msg = box.querySelector(".vid-msg");
+      var cover = box.querySelector(".vid-cover");
       if (!video) return;
+      var ctx = null;
+      try { ctx = cover ? cover.getContext("2d") : null; } catch (e) { ctx = null; }
+
       video.muted = true;
       video.defaultMuted = true;
       video.controls = false;
       video.removeAttribute("controls");
-      video.loop = false;            // a repetição é feita abaixo, sem piscar
-      video.removeAttribute("loop");
-      var cover = box.querySelector(".vid-cover");
-      if (reduce) { video.autoplay = false; video.removeAttribute("autoplay"); safePause(); }
+      video.loop = true; // reserva; a virada sem piscar é feita abaixo, antes do fim
+      if (reduce) { video.autoplay = false; video.removeAttribute("autoplay"); }
 
-      var visible = true, dragging = false, moved = false, failed = false;
-      var startX = 0, startT = 0, raf = 0;
+      var srcEl = video.querySelector("source");
+      var SRC = srcEl ? srcEl.getAttribute("src") : (video.getAttribute("src") || "");
 
+      // ---------- estado ----------
+      var visible = true, ready = false, failed = false;
+      var dragging = false, moved = false, settling = false;
+      var startX = 0, startT = 0, targetT = 0, shownT = 0;
+      var raf = 0, lastFrame = 0, settleSince = 0;
+      var seekBusy = false, seekTimer = 0;
+      var loopJumping = false, loopTimer = 0, watching = 0;
+      var MIN_STEP = 1 / 60;               // não busca diferenças menores que ~1 quadro
+      var EASE = reduce ? 1 : 0.6;         // só usado quando o quadro ainda não está no cache
+
+      function dur() { var d = video.duration; return (isFinite(d) && d > 0) ? d : 0; }
+      function wrap(t, d) { t = t % d; return t < 0 ? t + d : t; }
+      function circDiff(a, b, d) { var x = Math.abs(a - b) % d; return Math.min(x, d - x); }
       function safePause() { try { video.pause(); } catch (e) {} }
       function safePlay() {
-        if (reduce || failed || !visible || dragging || settling) return;
+        if (reduce || failed || !ready || !visible || dragging || settling) return;
         try {
           var pr = video.play();
           if (pr && typeof pr.catch === "function") pr.catch(function () {});
         } catch (e) {}
       }
-      function fail() {
-        failed = true;
+
+      // ================================================================
+      // 1) CARREGAMENTO CONFIÁVEL (F5 normal)
+      // Em alguns navegadores, o F5 reaproveita um pedaço do vídeo do cache e a
+      // carga falha. Em vez de mostrar o aviso na hora, tentamos de novo com um
+      // endereço "novo" (?r=...), que força o download limpo — igual ao Ctrl+F5.
+      // ================================================================
+      var retries = 0, MAX_RETRIES = 2, watchdog = 0, lastProgress = Date.now();
+      function setReady() {
+        if (ready) return;
+        ready = true; failed = false;
+        clearTimeout(watchdog);
+        box.classList.remove("is-error");
+        box.classList.add("is-ready");
+        if (msg) msg.hidden = true;
+        initCache();
+        safePlay();
+      }
+      function showFail() {
+        failed = true; ready = false;
+        clearTimeout(watchdog);
         box.classList.remove("is-ready");
         box.classList.add("is-error");
         if (msg) msg.hidden = false;
       }
-      var srcs = video.querySelectorAll("source");
-      if (srcs.length) srcs[srcs.length - 1].addEventListener("error", fail);
-      video.addEventListener("error", fail);
-      // O erro pode ter acontecido antes do script rodar (arquivo ainda não publicado)
-      if (video.networkState === 3 || video.error) fail();
-      function ready() { if (!failed) box.classList.add("is-ready"); }
-      video.addEventListener("loadeddata", ready);
-      if (video.readyState >= 2) ready();
-      video.addEventListener("loadeddata", safePlay);
+      function armWatchdog() {
+        clearTimeout(watchdog);
+        watchdog = setTimeout(function () {
+          if (ready || failed) return;
+          if (video.readyState >= 2) { setReady(); return; }
+          // ainda baixando de verdade? então espera mais um pouco
+          if (Date.now() - lastProgress < 4000 && video.networkState === 2) { armWatchdog(); return; }
+          retry();
+        }, 7000);
+      }
+      function retry() {
+        if (ready) return;
+        if (retries >= MAX_RETRIES || !SRC) { showFail(); return; }
+        retries++;
+        try {
+          var url = SRC + (SRC.indexOf("?") < 0 ? "?" : "&") + "r=" + Date.now();
+          video.src = url; // substitui o <source> só nesta tentativa
+          video.load();
+          if (!reduce) safePlayLater();
+        } catch (e) { showFail(); return; }
+        armWatchdog();
+      }
+      function safePlayLater() { setTimeout(function () { if (ready) safePlay(); }, 0); }
+      function onError() {
+        if (ready && video.readyState >= 2) return; // erro tardio sem impacto
+        retry();
+      }
+      if (srcEl) srcEl.addEventListener("error", onError);
+      video.addEventListener("error", onError);
+      video.addEventListener("progress", function () { lastProgress = Date.now(); });
+      ["loadeddata", "canplay", "playing"].forEach(function (ev) {
+        video.addEventListener(ev, function () { if (video.readyState >= 2) setReady(); });
+      });
+      video.addEventListener("loadedmetadata", initCache);
+      // voltou pelo botão "voltar" (cache de página) ou a aba foi reaberta
+      window.addEventListener("pageshow", function (e) {
+        if (e.persisted) {
+          if (video.readyState < 2 && !ready) { retries = 0; retry(); } else safePlay();
+        }
+      });
+      // estado inicial
+      if (video.readyState >= 2) setReady();
+      else if (video.error || video.networkState === 3) retry(); // falhou antes do script: tenta de novo
+      else armWatchdog();
 
-      // Arraste: horizontal controla o tempo (giro); vertical continua rolando a página
-      function dur() { var d = video.duration; return (isFinite(d) && d > 0) ? d : 0; }
-      // ===== Giro por arraste com interpolação suave =====
-      // targetT: tempo alvo "desenrolado" (pode passar do fim ou ficar negativo)
-      // shownT:  tempo exibido, que persegue o alvo um pouco a cada quadro
-      // O tempo só é "enrolado" (módulo da duração) na hora da busca, então
-      // atravessar o fim/início do vídeo é contínuo, sem pulo para trás.
-      var targetT = 0, shownT = 0, settling = false, lastFrame = 0;
-      var seekBusy = false, seekTimer = 0;
-      var EASE = reduce ? 1 : 0.28;   // fração do caminho percorrida a cada ~16 ms
-      var MIN_STEP = 1 / 60;          // não busca diferenças menores que ~1 quadro
+      // ================================================================
+      // 2) CACHE DE QUADROS PARA O ARRASTE
+      // Enquanto o vídeo gira sozinho, guardamos cópias pequenas dos quadros.
+      // No arraste, o quadro certo é desenhado na hora (sem esperar o vídeo
+      // "buscar" o tempo), o que deixa o giro direto e fluido mesmo com .mp4
+      // comum. O <video> é alinhado por trás e reaparece ao soltar.
+      // ================================================================
+      var canCache = !!(ctx && window.createImageBitmap && video.requestVideoFrameCallback);
+      var frames = null, NF = 0, CW = 0, CH = 0, capBusy = false;
+      function initCache() {
+        if (!canCache || NF) return;
+        var d = dur(), vw = video.videoWidth, vh = video.videoHeight;
+        if (!d || !vw || !vh) return;
+        var mem = navigator.deviceMemory || 4;
+        var maxF = mem < 4 ? 60 : 120;
+        var side = mem < 4 ? 240 : 360;
+        NF = Math.max(12, Math.min(maxF, Math.round(d * 30)));
+        var sc = Math.min(1, side / Math.max(vw, vh));
+        CW = Math.max(1, Math.round(vw * sc)); CH = Math.max(1, Math.round(vh * sc));
+        frames = new Array(NF);
+        try { video.requestVideoFrameCallback(onVideoFrame); } catch (e) { canCache = false; }
+      }
+      function slotOf(t, d) { return Math.min(NF - 1, Math.floor(wrap(t, d) / d * NF)); }
+      function onVideoFrame(now, meta) {
+        var d = dur();
+        if (d && frames && !dragging && !settling && !loopJumping && !capBusy && !video.paused) {
+          var idx = slotOf(meta && typeof meta.mediaTime === "number" ? meta.mediaTime : video.currentTime, d);
+          if (!frames[idx]) {
+            capBusy = true;
+            try {
+              createImageBitmap(video, { resizeWidth: CW, resizeHeight: CH, resizeQuality: "medium" })
+                .then(function (bm) { frames[idx] = bm; })
+                .catch(function () {})
+                .then(function () { capBusy = false; });
+            } catch (e) { capBusy = false; canCache = false; }
+          }
+        }
+        if (canCache) { try { video.requestVideoFrameCallback(onVideoFrame); } catch (e) {} }
+      }
+      function cachedFrame(t, d) {
+        if (!frames || !NF) return null;
+        var i = slotOf(t, d);
+        for (var k = 0; k <= 2; k++) {
+          var a = frames[(i + k) % NF]; if (a) return a;
+          var b = frames[(i - k + NF) % NF]; if (b) return b;
+        }
+        return null;
+      }
+      function drawCover(bm) {
+        if (!ctx) return false;
+        try {
+          if (cover.width !== bm.width) cover.width = bm.width;
+          if (cover.height !== bm.height) cover.height = bm.height;
+          ctx.drawImage(bm, 0, 0);
+          cover.classList.add("on");
+          return true;
+        } catch (e) { return false; }
+      }
+      function hideCover() { if (cover) cover.classList.remove("on"); }
+      function hideCoverAfterPaint() {
+        if (video.requestVideoFrameCallback) {
+          var done = false;
+          var fin = function () { if (!done) { done = true; if (!dragging && !settling && !loopJumping) hideCover(); } };
+          try { video.requestVideoFrameCallback(fin); } catch (e) {}
+          setTimeout(fin, 150);
+        } else {
+          requestAnimationFrame(function () { requestAnimationFrame(function () { if (!dragging) hideCover(); }); });
+        }
+      }
+
+      // ================================================================
+      // 3) GIRO POR ARRASTE
+      // targetT é "desenrolado" (pode passar do fim/início); só é enrolado na
+      // hora de desenhar/buscar, então a virada fim→início é contínua.
+      // Uma busca por vez no <video>, com trava de segurança de 250 ms.
+      // ================================================================
       function seekDone() { seekBusy = false; clearTimeout(seekTimer); }
       video.addEventListener("seeked", seekDone);
-      function wrap(t, d) { t = t % d; return t < 0 ? t + d : t; }
-      function circDiff(a, b, d) { var x = Math.abs(a - b) % d; return Math.min(x, d - x); }
+      function seekTo(t) {
+        if (seekBusy) return;
+        var d = dur(); if (!d) return;
+        if (circDiff(t, video.currentTime, d) < MIN_STEP) return;
+        seekBusy = true;
+        clearTimeout(seekTimer);
+        seekTimer = setTimeout(seekDone, 250);
+        try { video.currentTime = t; } catch (e) { seekDone(); }
+      }
       function frame(now) {
         raf = 0;
         var d = dur(); if (!d) return;
         var dt = lastFrame ? Math.min(64, now - lastFrame) : 16.7;
         lastFrame = now;
-        // interpolação independente da taxa de quadros
-        var k = 1 - Math.pow(1 - EASE, dt / 16.7);
-        shownT += (targetT - shownT) * k;
-        if (Math.abs(targetT - shownT) < 0.004) shownT = targetT;
-        // uma busca por vez; a próxima já usa o valor mais recente
-        if (!seekBusy) {
-          var want = wrap(shownT, d);
-          if (circDiff(want, video.currentTime, d) >= MIN_STEP) {
-            seekBusy = true;
-            clearTimeout(seekTimer);
-            seekTimer = setTimeout(seekDone, 250); // guardrail se "seeked" não vier
-            try { video.currentTime = want; } catch (e) { seekDone(); }
+        var t = wrap(targetT, d);
+        var bm = (dragging || settling) ? cachedFrame(t, d) : null;
+        if (bm && drawCover(bm)) {
+          // quadro do cache: resposta imediata, sem atraso
+          shownT = targetT;
+          seekTo(t);
+        } else {
+          // sem cache ainda: aproxima rápido do alvo, buscando um quadro por vez
+          hideCover();
+          var k = 1 - Math.pow(1 - EASE, dt / 16.7);
+          shownT += (targetT - shownT) * k;
+          if (Math.abs(targetT - shownT) < 0.004) shownT = targetT;
+          seekTo(wrap(shownT, d));
+        }
+        if (!dragging && settling) {
+          if (!settleSince) settleSince = now;
+          var aligned = shownT === targetT && !seekBusy && circDiff(video.currentTime, t, d) < MIN_STEP * 2;
+          if (now - settleSince > 700) aligned = true; // trava: se o vídeo não alinhar, segue mesmo assim
+          if (aligned) {
+            settling = false; lastFrame = 0; settleSince = 0;
+            hideCoverAfterPaint();   // tira a cópia só quando o vídeo já mostra o quadro
+            safePlay();              // retoma o giro automático
+            return;
           }
         }
-        var done = !dragging && shownT === targetT && !seekBusy;
-        if (done) {
-          if (settling) { settling = false; lastFrame = 0; safePlay(); } // retoma o giro automático
-          return;
-        }
-        raf = requestAnimationFrame(frame);
+        if (dragging || settling || seekBusy) raf = requestAnimationFrame(frame);
       }
       function kick() { if (!raf) { lastFrame = 0; raf = requestAnimationFrame(frame); } }
 
       box.addEventListener("pointerdown", function (e) {
-        if (failed || !dur()) return;
+        if (failed || !ready || !dur()) return;
         if (e.pointerType === "mouse" && e.button !== 0) return;
         dragging = true; moved = false;
         startX = e.clientX;
-        // se ainda estiver alinhando de um arraste anterior, continua de onde está
         startT = settling ? targetT : video.currentTime;
         if (!settling) shownT = startT;
+        targetT = startT;
         settling = false;
         try { box.setPointerCapture(e.pointerId); } catch (err) {}
       });
@@ -1029,58 +1219,48 @@
           box.classList.add("is-dragging");
         }
         var d = dur(); if (!d) return;
-        // largura do card = uma volta completa do vídeo
-        targetT = startT + (dx / Math.max(1, box.clientWidth)) * d;
+        targetT = startT + (dx / Math.max(1, box.clientWidth)) * d; // largura do card = 1 volta
         kick();
       });
       function end() {
         if (!dragging) return;
         dragging = false;
-        box.classList.remove("is-dragging"); // dica volta assim que solta
-        if (moved) { settling = true; kick(); } // termina de alinhar e então retoma
+        box.classList.remove("is-dragging"); // a dica volta assim que solta
+        if (moved) { settling = true; settleSince = 0; kick(); }
       }
       box.addEventListener("pointerup", end);
       box.addEventListener("pointercancel", end);
       box.addEventListener("lostpointercapture", end);
 
-      // ===== Repetição sem piscar =====
-      // Um pouco antes do fim, guarda o quadro atual num canvas por cima do vídeo,
-      // volta para o início e só tira a cobertura quando o novo quadro já está pronto.
-      var END_EPS = 0.08;            // segundos antes do fim em que a volta acontece
-      var loopJumping = false, loopTimer = 0, watching = 0;
-      function hideCover() { if (cover) cover.classList.remove("on"); }
-      function showCover() {
-        if (!cover || !video.videoWidth) return;
-        try {
-          if (cover.width !== video.videoWidth) cover.width = video.videoWidth;
-          if (cover.height !== video.videoHeight) cover.height = video.videoHeight;
-          cover.getContext("2d").drawImage(video, 0, 0, cover.width, cover.height);
-          cover.classList.add("on");
-        } catch (e) { hideCover(); }
-      }
+      // ================================================================
+      // 4) REPETIÇÃO SEM PISCAR
+      // Um pouco antes do fim, copia o quadro atual para a camada de cima,
+      // volta ao início por baixo e só descobre quando o novo quadro já está pintado.
+      // ================================================================
+      var END_EPS = 0.08;
       function loopDone() {
         if (!loopJumping) return;
         loopJumping = false;
         clearTimeout(loopTimer);
-        // espera o próximo quadro ser pintado antes de descobrir
-        if (video.requestVideoFrameCallback) {
-          try { video.requestVideoFrameCallback(function () { hideCover(); }); } catch (e) { hideCover(); }
-          setTimeout(hideCover, 120); // reserva, caso o quadro não venha
-        } else {
-          requestAnimationFrame(function () { requestAnimationFrame(hideCover); });
-        }
+        hideCoverAfterPaint();
       }
       function loopJump() {
         if (loopJumping || seekBusy || dragging || settling) return;
         loopJumping = true;
-        showCover();
+        if (ctx && video.videoWidth) {
+          try {
+            if (cover.width !== video.videoWidth) cover.width = video.videoWidth;
+            if (cover.height !== video.videoHeight) cover.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0, cover.width, cover.height);
+            cover.classList.add("on");
+          } catch (e) { hideCover(); }
+        }
         clearTimeout(loopTimer);
-        loopTimer = setTimeout(function () { loopDone(); hideCover(); }, 400); // trava de segurança
-        try { video.currentTime = 0; } catch (e) { loopDone(); hideCover(); }
+        loopTimer = setTimeout(function () { loopJumping = false; hideCover(); }, 400); // trava de segurança
+        try { video.currentTime = 0; } catch (e) { loopJumping = false; hideCover(); }
         safePlay();
       }
       video.addEventListener("seeked", function () { if (loopJumping) loopDone(); });
-      // se o fim escapar do monitor (aba em segundo plano, etc.), recomeça mesmo assim
       video.addEventListener("ended", function () { if (!dragging && !settling) { loopJumping = false; loopJump(); } });
       function watch() {
         watching = 0;
@@ -1091,7 +1271,9 @@
       }
       video.addEventListener("playing", function () { if (!watching) watching = requestAnimationFrame(watch); });
 
-      // Economia: pausa fora da tela e retoma ao voltar
+      // ================================================================
+      // 5) ECONOMIA: pausa fora da tela e retoma ao voltar
+      // ================================================================
       if ("IntersectionObserver" in window) {
         new IntersectionObserver(function (es) {
           es.forEach(function (en) {
@@ -1101,6 +1283,25 @@
         }, { threshold: 0.1 }).observe(box);
       }
     });
+  });
+
+  // Trilha do ateliê no topo: botão de nota abre/recolhe o player (telas menores)
+  safe(function () {
+    var top = document.querySelector(".top");
+    var btn = document.querySelector(".trilha-btn");
+    var panel = document.getElementById("hdr-player");
+    if (!top || !btn || !panel) return;
+    function set(open) {
+      top.classList.toggle("trilha-open", open);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.setAttribute("aria-label", open ? "Recolher trilha do ateliê" : "Abrir trilha do ateliê");
+    }
+    btn.addEventListener("click", function () { set(!top.classList.contains("trilha-open")); });
+    document.addEventListener("click", function (e) {
+      if (!top.classList.contains("trilha-open")) return;
+      if (!panel.contains(e.target) && !btn.contains(e.target)) set(false);
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") set(false); });
   });
 
   // Menu mobile
