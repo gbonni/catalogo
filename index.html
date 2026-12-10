@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
-     Catálogo Bonniart · versão #36 (entrega #36)
+     Catálogo Bonniart · versão #37 (entrega #37)
+     #37: trilha com vídeo único do YouTube (xik0kGy0lAE) em loop; ⏪/⏩ voltam/avançam 10 s.
      #36: controles da trilha unificados numa única cápsula no computador.
      #35: controles da trilha (anterior, tocar/pausar, próxima, volume − / +) no
           computador e no celular (símbolo de música abre os controles).
@@ -456,18 +457,18 @@
       <span class="logo-mark logo-img-mark" aria-hidden="true"></span>
       <span class="logo-word" aria-hidden="true"></span><span class="sr-only">Bonniart</span>
     </a>
-    <span class="ver" title="Versão do site">#36</span>
-    <!-- Trilha do ateliê (playlist do YouTube) no canto direito do topo, à direita do Contato.
+    <span class="ver" title="Versão do site">#37</span>
+    <!-- Trilha do ateliê (vídeo único do YouTube, em loop) no canto direito do topo, à direita do Contato.
          A Trilha tenta começar sozinha assim que o navegador permitir (primeira
          interação ou rolagem); fechar/pausar pela Trilha impede que volte sozinha.
-         Para trocar a playlist ou o volume, edite CONFIG.youtubePlaylist e
+         Para trocar o vídeo ou o volume, edite CONFIG.youtubeVideo e
          CONFIG.trilhaVolume no <script> no fim do arquivo. -->
     <!-- Trilha: cápsula "Tocando agora" (estado + nome da música), tocar/pausar e próxima.
          O player do YouTube fica fora da área visível, só para o áudio. -->
     <div class="np" id="np">
-      <!-- computador: uma única cápsula — anterior · tocar/pausar + "Tocando agora" e nome · próxima | volume − / + -->
+      <!-- computador: uma única cápsula — voltar 10 s · tocar/pausar + "Tocando agora" e nome · avançar 10 s | volume − / + -->
       <div class="np-bar">
-        <button class="np-mini np-wide" type="button" data-act="prev" aria-label="Música anterior"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="2.5" height="12" rx="1"/><path d="M18 6.5v11L9.5 12z"/></svg></button>
+        <button class="np-mini np-wide" type="button" data-act="prev" aria-label="Voltar 10 segundos"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.5 6.5v11L3.5 12z"/><path d="M20.5 6.5v11L12.5 12z"/></svg></button>
         <button class="trilha-btn" type="button" data-act="toggle" aria-label="Tocar trilha do ateliê">
           <span class="np-ico"><svg class="ico-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="ico-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg></span>
           <span class="np-txt">
@@ -475,7 +476,7 @@
             <span class="np-title">Toque para ouvir</span>
           </span>
         </button>
-        <button class="np-mini np-wide" type="button" data-act="next" aria-label="Próxima música"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6.5v11l8.5-5.5z"/><rect x="15.5" y="6" width="2.5" height="12" rx="1"/></svg></button>
+        <button class="np-mini np-wide" type="button" data-act="next" aria-label="Avançar 10 segundos"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.5 6.5v11l8-5.5z"/><path d="M12.5 6.5v11l8-5.5z"/></svg></button>
         <span class="np-div np-wide" aria-hidden="true"></span>
         <button class="np-mini np-wide" type="button" data-act="vdown" aria-label="Diminuir volume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15 12h6"/></svg></button>
         <button class="np-mini np-wide" type="button" data-act="vup" aria-label="Aumentar volume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15 12h6M18 9v6"/></svg></button>
@@ -488,9 +489,9 @@
       <div class="np-pop" role="group" aria-label="Controles da trilha">
         <div class="np-pop-txt"><small class="np-state">Trilha do ateliê</small><span class="np-title">Toque para ouvir</span></div>
         <div class="np-pop-row">
-          <button class="np-mini" type="button" data-act="prev" aria-label="Música anterior"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="2.5" height="12" rx="1"/><path d="M18 6.5v11L9.5 12z"/></svg></button>
+          <button class="np-mini" type="button" data-act="prev" aria-label="Voltar 10 segundos"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.5 6.5v11L3.5 12z"/><path d="M20.5 6.5v11L12.5 12z"/></svg></button>
           <button class="np-main" type="button" data-act="toggle" aria-label="Tocar trilha do ateliê"><svg class="ico-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="ico-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg></button>
-          <button class="np-mini" type="button" data-act="next" aria-label="Próxima música"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6.5v11l8.5-5.5z"/><rect x="15.5" y="6" width="2.5" height="12" rx="1"/></svg></button>
+          <button class="np-mini" type="button" data-act="next" aria-label="Avançar 10 segundos"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.5 6.5v11l8-5.5z"/><path d="M12.5 6.5v11l8-5.5z"/></svg></button>
           <span class="np-sep" aria-hidden="true"></span>
           <button class="np-mini" type="button" data-act="vdown" aria-label="Diminuir volume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15 12h6"/></svg></button>
           <span class="np-vol" aria-live="polite">20%</span>
@@ -1015,7 +1016,7 @@
 </button>
 
 <script>
-/* Catálogo Bonniart · versão #36 */
+/* Catálogo Bonniart · versão #37 */
 (function () {
   "use strict";
 
@@ -1031,9 +1032,9 @@
     // O vídeo sempre abre mudo; o som só liga no primeiro toque/clique na página.
     koyaVolume: 0.2,
     // ===== TRILHA DO ATELIÊ (YouTube) =====
-    // ID da playlist: o trecho depois de "list=" no link do YouTube.
-    // Funciona com playlists públicas ou não listadas.
-    youtubePlaylist: "OLAK5uy_lkejA6kcdE00kf8UisGo0xqiSWHhy9r8s",
+    // ID do vídeo: o trecho depois de "v=" no link do YouTube
+    // (https://www.youtube.com/watch?v=xik0kGy0lAE). Toca em loop.
+    youtubeVideo: "xik0kGy0lAE",
     // Volume da Trilha, de 0 a 1 (0.2 = 20%), aplicado antes de começar a tocar.
     trilhaVolume: 0.2,
     mensagemEncomenda: "Oi, Bonniart! Vim pelo catálogo e quero fazer uma encomenda. A peça que eu quero é:"
@@ -1481,10 +1482,10 @@
   });
 
   // =====================================================================
-  // TRILHA DO ATELIÊ (YouTube IFrame API) — só áudio, sem janela de vídeo
+  // TRILHA DO ATELIÊ (YouTube IFrame API) — vídeo único em loop, só áudio
   // O player do YouTube fica fora da área visível. No topo:
-  //  - computador largo: anterior · cápsula (tocar/pausar + "Tocando agora"
-  //    + nome) · próxima · volume − / +
+  //  - computador largo: ⏪ 10 s · cápsula (tocar/pausar + "Tocando agora"
+  //    + título) · ⏩ 10 s · volume − / +
   //  - telas médias: cápsula + botão de ajustes (abre os controles)
   //  - celular: símbolo de música (com barrinhas quando toca) que abre os controles
   // Gatilhos (computador/tablet): tentativa ao carregar + pointerdown, click,
@@ -1497,18 +1498,18 @@
     var btn = wrap ? wrap.querySelector(".trilha-btn") : null;
     var moreBtn = wrap ? wrap.querySelector(".np-more") : null;
     var pop = wrap ? wrap.querySelector(".np-pop") : null;
-    var LIST = String(CONFIG.youtubePlaylist || "").trim();
+    var VIDEO = String(CONFIG.youtubeVideo || "").trim();
     var VOL = Number(CONFIG.trilhaVolume);
     if (!isFinite(VOL)) VOL = 0.2;
     VOL = Math.max(0, Math.min(1, VOL));
-    if (!wrap || !btn || !LIST) return;
+    if (!wrap || !btn || !VIDEO) return;
     var MQ = window.matchMedia ? window.matchMedia("(max-width: 768px)") : null;
     function isMobile() { return !!(MQ && MQ.matches); }
 
     var player = null, apiState = "idle", playerReady = false;
     var playing = false, everStarted = false, manualPaused = false;
     var wasPlayingBeforeHide = false, sitePausing = false;
-    var startIndex = -1, lastTry = 0, pendingTry = false, listenersOn = false;
+    var lastTry = 0, pendingTry = false, listenersOn = false;
 
     function YTState() { return (window.YT && window.YT.PlayerState) || {}; }
     function announce(isPlaying) {
@@ -1559,16 +1560,6 @@
       if (!playerReady || !player) { pendingTry = true; loadApi(); return; }
       call("setVolume", Math.round(VOL * 100)); // volume antes de tocar
       call("unMute");
-      if (startIndex < 0) {
-        var list = null;
-        try { list = player.getPlaylist && player.getPlaylist(); } catch (e) { list = null; }
-        if (list && list.length) {
-          call("setShuffle", true);
-          startIndex = Math.floor(Math.random() * list.length);
-          call("playVideoAt", startIndex);   // começa por uma faixa sorteada
-          return;
-        }
-      }
       call("playVideo");
     }
 
@@ -1594,7 +1585,9 @@
       try {
         player = new window.YT.Player("yt-player", {
           width: "200", height: "200",
-          playerVars: { listType: "playlist", list: LIST, playsinline: 1, rel: 0, controls: 0, disablekb: 1, modestbranding: 1 },
+          videoId: VIDEO,
+          // loop de um vídeo só: o YouTube exige playlist = o próprio ID
+          playerVars: { loop: 1, playlist: VIDEO, playsinline: 1, rel: 0, controls: 0, disablekb: 1, modestbranding: 1 },
           events: {
             onReady: function () {
               playerReady = true;
@@ -1618,9 +1611,11 @@
                 manualPaused = true;   // pausado por fora (teclas de mídia do sistema etc.)
                 removeListeners();
               }
+              // reserva do loop: se chegar ao fim, volta ao início e segue tocando
+              if (e && e.data === S.ENDED && !manualPaused) { call("seekTo", 0, true); call("playVideo"); }
               sitePausing = false;
             },
-            onError: function () { setNP("Indisponível", "Faixa bloqueada no YouTube"); }
+            onError: function () { setNP("Indisponível", "Vídeo bloqueado no YouTube"); }
           }
         });
       } catch (e) { player = null; }
@@ -1657,10 +1652,14 @@
         return;
       }
       if (name === "prev" || name === "next") {
-        manualPaused = false;
-        if (!playerReady || startIndex < 0) { lastTry = 0; tryStart(name, true); return; }
-        call(name === "next" ? "nextVideo" : "previousVideo");
-        if (!playing) call("playVideo");
+        // vídeo único: ⏪ volta 10 s e ⏩ avança 10 s
+        if (!playerReady || !everStarted) { manualPaused = false; lastTry = 0; tryStart(name, true); return; }
+        var t = 0, d = 0;
+        try { t = player.getCurrentTime() || 0; d = player.getDuration() || 0; } catch (e) {}
+        var nt = name === "next" ? t + 10 : t - 10;
+        if (nt < 0) nt = 0;
+        if (d && nt > d - 1) nt = 0; // passou do fim: recomeça (loop)
+        call("seekTo", nt, true);
         return;
       }
       if (name === "vdown" || name === "vup") {
