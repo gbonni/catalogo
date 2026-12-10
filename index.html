@@ -1,6 +1,15 @@
 <!DOCTYPE html>
 <!-- ============================================================
-     Catálogo Bonniart · versão #37 (entrega #37)
+     Catálogo Bonniart · versão #45 (entrega #45)
+     #45: ondas em ciclo perfeito (sem salto visível quando a animação recomeça).
+     #44: onda de trás no meio-termo entre #0a080d e #0e0c12.
+     #43: onda de trás um pouco mais clara.
+     #42: onda de trás só um pouco mais escura que a da frente.
+     #41: onda de trás mais escura.
+     #40: onda só com duas camadas: uma escura atrás e uma na cor do fundo na frente.
+     #39: ondinha maior (mais altura e amplitude).
+     #38: ondinha animada entre as categorias e Amigurumis; vídeo do Koya sempre mudo
+          (sem botão de som).
      #37: trilha com vídeo único do YouTube (xik0kGy0lAE) em loop; ⏪/⏩ voltam/avançam 10 s.
      #36: controles da trilha unificados numa única cápsula no computador.
      #35: controles da trilha (anterior, tocar/pausar, próxima, volume − / +) no
@@ -293,6 +302,18 @@
     .hero-cats{grid-template-columns:minmax(0,1fr)}
   }
 
+  /* ---------- Ondinha entre as categorias e Amigurumis ---------- */
+  .wave{position:relative;height:110px;overflow:hidden;background:var(--bg);margin-top:-1px}
+  .wave + .section{border-top:0}
+  .wave-l{position:absolute;left:0;bottom:0;width:200%;height:100%;display:block}
+  .wave-back path{fill:#0c0a10}          /* onda de trás: um pouco mais escura que a da frente (#121016) */
+  .wave-front path{fill:var(--bg-2)}     /* onda da frente: mesma cor do fundo da seção */
+  .wave-back{animation:waveMove 22s linear infinite reverse}
+  .wave-front{animation:waveMove 14s linear infinite}
+  @keyframes waveMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @media (prefers-reduced-motion:reduce){.wave-l{animation:none}}
+  @media (max-width:640px){.wave{height:72px}}
+
   /* ---------- Seções ---------- */
   .section{padding:88px 0;background:var(--bg)}
   .section.alt{background:var(--bg-2)}
@@ -330,13 +351,6 @@
   .vid-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:12px;text-align:center;font-size:13px;color:var(--ink-3)}
   .vid.is-error{cursor:default}
   .vid-msg[hidden]{display:none}
-  .vid-sound{position:absolute;top:10px;right:10px;z-index:3;width:34px;height:34px;border-radius:50%;border:1px solid var(--line-2);background:rgba(13,11,16,.6);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:background .15s,border-color .15s}
-  .vid-sound[hidden]{display:none}
-  .vid-sound:hover{border-color:var(--accent-line)}
-  .vid-sound svg{width:16px;height:16px}
-  .vid-sound .ico-on{display:none}
-  .vid-sound.is-on .ico-on{display:block}
-  .vid-sound.is-on .ico-off{display:none}
 
   /* ---------- Grade de produtos ---------- */
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:20px}
@@ -457,7 +471,7 @@
       <span class="logo-mark logo-img-mark" aria-hidden="true"></span>
       <span class="logo-word" aria-hidden="true"></span><span class="sr-only">Bonniart</span>
     </a>
-    <span class="ver" title="Versão do site">#37</span>
+    <span class="ver" title="Versão do site">#45</span>
     <!-- Trilha do ateliê (vídeo único do YouTube, em loop) no canto direito do topo, à direita do Contato.
          A Trilha tenta começar sozinha assim que o navegador permitir (primeira
          interação ou rolagem); fechar/pausar pela Trilha impede que volte sozinha.
@@ -555,6 +569,12 @@
   </div>
 </section>
 
+<!-- Ondinha animada entre as categorias e Amigurumis (decorativa) -->
+<div class="wave" aria-hidden="true">
+  <svg class="wave-l wave-back" viewBox="0 0 2880 100" preserveAspectRatio="none"><path d="M0 40 Q360 66 720 40 Q1080 14 1440 40 Q1800 66 2160 40 Q2520 14 2880 40 L2880 100 L0 100 Z"/></svg>
+  <svg class="wave-l wave-front" viewBox="0 0 2880 100" preserveAspectRatio="none"><path d="M0 56 Q180 32 360 56 Q540 80 720 56 Q900 32 1080 56 Q1260 80 1440 56 Q1620 32 1800 56 Q1980 80 2160 56 Q2340 32 2520 56 Q2700 80 2880 56 L2880 100 L0 100 Z"/></svg>
+</div>
+
 <!-- ====================== AMIGURUMIS BT21 (7) ====================== -->
 <section class="section alt" id="amigurumis">
   <div class="wrap">
@@ -581,10 +601,6 @@
           </video>
           <canvas class="vid-cover" aria-hidden="true"></canvas>
           <span class="vid-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M4 12h16"/></svg>Arraste para girar</span>
-          <button class="vid-sound" type="button" aria-label="Ligar som do vídeo" aria-pressed="false" hidden>
-            <svg class="ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
-            <svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>
-          </button>
           <p class="vid-msg" hidden>Vídeo do Koya em breve</p>
         </div>
         <div class="card-body">
@@ -1016,7 +1032,7 @@
 </button>
 
 <script>
-/* Catálogo Bonniart · versão #37 */
+/* Catálogo Bonniart · versão #45 */
 (function () {
   "use strict";
 
@@ -1027,10 +1043,6 @@
     // Como o número aparece no site. Ex.: "(11) 98765-4321"
     whatsappTexto: "(11) 99473-3477",
     // Mensagem que já aparece escrita ao tocar em "Iniciar pedido no WhatsApp"
-    // ===== SOM DO VÍDEO DO KOYA =====
-    // Volume de 0 a 1 (0.2 = 20%). Sugestão: entre 0.15 e 0.25.
-    // O vídeo sempre abre mudo; o som só liga no primeiro toque/clique na página.
-    koyaVolume: 0.2,
     // ===== TRILHA DO ATELIÊ (YouTube) =====
     // ID do vídeo: o trecho depois de "v=" no link do YouTube
     // (https://www.youtube.com/watch?v=xik0kGy0lAE). Toca em loop.
@@ -1146,60 +1158,10 @@
           var pr = video.play();
           if (pr && typeof pr.catch === "function") pr.catch(function () {
             // navegador recusou tocar com som: volta a tocar mudo (só visual)
-            if (!video.muted) { video.muted = true; updateSoundBtn(); try { var p2 = video.play(); if (p2 && p2.catch) p2.catch(function () {}); } catch (e2) {} }
+            if (!video.muted) { video.muted = true; try { var p2 = video.play(); if (p2 && p2.catch) p2.catch(function () {}); } catch (e2) {} }
           });
         } catch (e) {}
       }
-
-      // ================================================================
-      // 0) SOM SUAVE (volume em CONFIG.koyaVolume)
-      // Abre mudo (regra de autoplay dos navegadores). No primeiro toque,
-      // clique ou tecla na página, o som liga no volume configurado.
-      // O botão no canto do card liga/desliga. Se a trilha do YouTube
-      // estiver tocando, o som do Koya fica mudo para não misturar.
-      // ================================================================
-      var VOL = Number(CONFIG.koyaVolume);
-      if (!isFinite(VOL)) VOL = 0.2;
-      VOL = Math.max(0, Math.min(1, VOL));
-      var soundBtn = box.querySelector(".vid-sound");
-      var unlocked = false, userMuted = false, trilhaPlaying = false;
-      function updateSoundBtn() {
-        if (!soundBtn) return;
-        var on = !video.muted;
-        soundBtn.classList.toggle("is-on", on);
-        soundBtn.setAttribute("aria-pressed", on ? "true" : "false");
-        soundBtn.setAttribute("aria-label", on ? "Desligar som do vídeo" : "Ligar som do vídeo");
-      }
-      function applyAudio() {
-        try { video.volume = VOL; } catch (e) {}
-        video.muted = !(unlocked && !userMuted && !trilhaPlaying && VOL > 0);
-        updateSoundBtn();
-      }
-      function unlock() {
-        if (unlocked) return;
-        unlocked = true;
-        document.removeEventListener("pointerdown", unlock, true);
-        document.removeEventListener("keydown", unlock, true);
-        applyAudio();
-        // dentro do próprio gesto: garante que o vídeo siga tocando já com som
-        if (ready && !video.paused) safePlay();
-      }
-      document.addEventListener("pointerdown", unlock, true);
-      document.addEventListener("keydown", unlock, true);
-      if (soundBtn) {
-        soundBtn.addEventListener("pointerdown", function (e) { e.stopPropagation(); unlock(); });
-        soundBtn.addEventListener("click", function (e) {
-          e.stopPropagation();
-          userMuted = !video.muted ? true : false;
-          if (trilhaPlaying && userMuted === false) trilhaPlaying = false;
-          applyAudio();
-          if (ready && video.paused && visible && !reduce) safePlay();
-        });
-      }
-      document.addEventListener("bonniart:trilha", function (e) {
-        trilhaPlaying = !!(e && e.detail && e.detail.playing);
-        applyAudio();
-      });
 
       // ================================================================
       // 1) CARREGAMENTO CONFIÁVEL (F5 normal)
@@ -1215,8 +1177,6 @@
         box.classList.remove("is-error");
         box.classList.add("is-ready");
         if (msg) msg.hidden = true;
-        if (soundBtn) soundBtn.hidden = false;
-        applyAudio();
         initCache();
         safePlay();
       }
@@ -1226,7 +1186,6 @@
         box.classList.remove("is-ready");
         box.classList.add("is-error");
         if (msg) msg.hidden = false;
-        if (soundBtn) soundBtn.hidden = true;
       }
       function armWatchdog() {
         clearTimeout(watchdog);
