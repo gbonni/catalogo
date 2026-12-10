@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
-     Catálogo Bonniart · versão #15 (entrega #15)
+     Catálogo Bonniart · versão #16 (entrega #16)
+     #16: teste de vídeo no card Koya (videos/planeta-tierra-3d.mp4).
      #15: topo com categorias e Contato sempre visíveis; demais seções em "Mais".
      #14: etiqueta do WhatsApp "Faça já sua encomenda".
      #13: contatos equilibrados (WhatsApp em destaque discreto, itens alinhados).
@@ -179,6 +180,22 @@
   .foto.has-img{border:0;padding:0;background:#16131a}
   .foto.has-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
+  /* ---------- Vídeo no card ---------- */
+  .vid{position:relative;aspect-ratio:1/1;border-radius:var(--radius-sm);overflow:hidden;background:radial-gradient(90% 80% at 50% 35%,#1e1825,#09080b);border:1px solid var(--line)}
+  .vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
+  .vid.is-playing video,.vid.is-paused video{opacity:1}
+  .vid-tag{position:absolute;top:10px;left:10px;z-index:2;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:rgba(13,11,16,.6);border:1px solid var(--line-2);border-radius:999px;padding:3px 10px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .vid-play{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:transparent;border:0;cursor:pointer;color:var(--ink);font:inherit}
+  .vid-btn{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:rgba(201,168,245,.16);border:1px solid var(--accent-line);color:var(--accent);transition:background .15s}
+  .vid-btn svg{width:24px;height:24px;margin-left:3px}
+  .vid-play:hover .vid-btn{background:rgba(201,168,245,.26)}
+  .vid-lbl{font-size:13px;font-weight:500;color:var(--ink-2)}
+  .vid.is-playing .vid-play{opacity:0}
+  .vid.is-paused .vid-play{background:rgba(9,8,11,.35)}
+  .vid.is-paused .vid-btn{background:rgba(13,11,16,.7)}
+  .vid-msg{position:absolute;left:12px;right:12px;bottom:14px;z-index:2;text-align:center;font-size:12px;color:var(--ink-3)}
+  .vid.is-error .vid-btn{opacity:.4}
+
   /* ---------- Grade de produtos ---------- */
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:20px}
   .card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:10px;box-shadow:var(--shadow);min-width:0;transition:border-color .2s,background .2s}
@@ -298,7 +315,7 @@
       <span class="logo-mark logo-img-mark" aria-hidden="true"></span>
       <span class="logo-word">Bonniart</span>
     </a>
-    <span class="ver" title="Versão do site">#15</span>
+    <span class="ver" title="Versão do site">#16</span>
     <!-- Sempre visíveis no topo: categorias principais -->
     <nav class="nav-main" aria-label="Categorias">
       <a href="#amigurumis">Amigurumis</a>
@@ -371,7 +388,19 @@
     <div class="grid">
       <!-- Produto -->
       <article class="card">
-        <div class="foto" data-src="img/amigurumi-koya.jpg" data-label="Koya"></div>
+        <!-- TESTE DE VÍDEO (#16): coloque o arquivo em videos/planeta-tierra-3d.mp4.
+             preload="none": nada é baixado até o visitante tocar em "Ver vídeo". -->
+        <div class="vid" data-vid>
+          <video muted loop playsinline preload="none" aria-label="Vídeo do amigurumi Koya">
+            <source src="videos/planeta-tierra-3d.mp4" type="video/mp4">
+          </video>
+          <span class="vid-tag">Vídeo</span>
+          <button class="vid-play" type="button" aria-label="Ver ou pausar o vídeo do Koya">
+            <span class="vid-btn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+            <span class="vid-lbl">Ver vídeo</span>
+          </button>
+          <p class="vid-msg" role="status" hidden>Vídeo ainda não publicado</p>
+        </div>
         <div class="card-body">
           <h3>Koya</h3>
           <p class="card-desc">Amigurumi em crochê. <span class="ph">[descrição curta]</span></p>
@@ -801,7 +830,7 @@
 </button>
 
 <script>
-/* Catálogo Bonniart · versão #15 */
+/* Catálogo Bonniart · versão #16 */
 (function () {
   "use strict";
 
@@ -875,6 +904,53 @@
       b.href = waLink("Oi, Bonniart! Tenho interesse em: " + b.getAttribute("data-pedido") + ".");
       b.target = "_blank";
       b.rel = "noopener";
+    });
+  });
+
+  // Vídeo nos cards: só carrega ao tocar; pausa fora da tela; sem erro se o arquivo faltar
+  safe(function () {
+    var boxes = document.querySelectorAll("[data-vid]");
+    Array.prototype.forEach.call(boxes, function (box) {
+      var video = box.querySelector("video");
+      var btn = box.querySelector(".vid-play");
+      var msg = box.querySelector(".vid-msg");
+      var lbl = box.querySelector(".vid-lbl");
+      if (!video || !btn) return;
+      var failed = false;
+      function fail() {
+        failed = true;
+        box.classList.remove("is-playing", "is-paused");
+        box.classList.add("is-error");
+        if (msg) msg.hidden = false;
+        if (lbl) lbl.textContent = "Tentar de novo";
+      }
+      var srcs = video.querySelectorAll("source");
+      if (srcs.length) srcs[srcs.length - 1].addEventListener("error", fail);
+      video.addEventListener("error", fail);
+      video.addEventListener("playing", function () {
+        failed = false;
+        box.classList.remove("is-error", "is-paused");
+        box.classList.add("is-playing");
+        if (msg) msg.hidden = true;
+      });
+      video.addEventListener("pause", function () {
+        if (failed) return;
+        box.classList.remove("is-playing");
+        box.classList.add("is-paused");
+        if (lbl) lbl.textContent = "Continuar";
+      });
+      function play() {
+        if (box.classList.contains("is-error")) { box.classList.remove("is-error"); video.load(); }
+        var pr;
+        try { pr = video.play(); } catch (e) { fail(); return; }
+        if (pr && typeof pr.catch === "function") pr.catch(function () { /* tratado pelo evento de erro */ });
+      }
+      btn.addEventListener("click", function () { if (!video.paused) video.pause(); else play(); });
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function (es) {
+          es.forEach(function (en) { if (!en.isIntersecting && !video.paused) video.pause(); });
+        }, { threshold: 0.2 }).observe(box);
+      }
     });
   });
 
