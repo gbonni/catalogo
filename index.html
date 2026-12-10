@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
-     Catálogo Bonniart · versão #18 (entrega #18)
+     Catálogo Bonniart · versão #19 (entrega #19)
+     #19: arraste do vídeo com interpolação suave a cada quadro (rAF).
      #18: dica "Arraste para girar" some só durante o arraste; arraste mais fluido.
      #17: vídeo do Koya só visual (mudo, automático, em loop) com giro por arraste.
      #16: teste de vídeo no card Koya (videos/planeta-tierra-3d.mp4).
@@ -318,7 +319,7 @@
       <span class="logo-mark logo-img-mark" aria-hidden="true"></span>
       <span class="logo-word">Bonniart</span>
     </a>
-    <span class="ver" title="Versão do site">#18</span>
+    <span class="ver" title="Versão do site">#19</span>
     <!-- Sempre visíveis no topo: categorias principais -->
     <nav class="nav-main" aria-label="Categorias">
       <a href="#amigurumis">Amigurumis</a>
@@ -830,7 +831,7 @@
 </button>
 
 <script>
-/* Catálogo Bonniart · versão #18 */
+/* Catálogo Bonniart · versão #19 */
 (function () {
   "use strict";
 
@@ -923,11 +924,11 @@
       if (reduce) { video.autoplay = false; video.removeAttribute("autoplay"); safePause(); }
 
       var visible = true, dragging = false, moved = false, failed = false;
-      var startX = 0, startT = 0, wantT = null, raf = 0;
+      var startX = 0, startT = 0, raf = 0;
 
       function safePause() { try { video.pause(); } catch (e) {} }
       function safePlay() {
-        if (reduce || failed || !visible || dragging) return;
+        if (reduce || failed || !visible || dragging || settling) return;
         try {
           var pr = video.play();
           if (pr && typeof pr.catch === "function") pr.catch(function () {});
@@ -951,31 +952,56 @@
 
       // Arraste: horizontal controla o tempo (giro); vertical continua rolando a página
       function dur() { var d = video.duration; return (isFinite(d) && d > 0) ? d : 0; }
-      // Busca de quadro com controle: aplica no ritmo do requestAnimationFrame
-      // e nunca dispara uma nova busca enquanto a anterior não terminou.
+      // ===== Giro por arraste com interpolação suave =====
+      // targetT: tempo alvo "desenrolado" (pode passar do fim ou ficar negativo)
+      // shownT:  tempo exibido, que persegue o alvo um pouco a cada quadro
+      // O tempo só é "enrolado" (módulo da duração) na hora da busca, então
+      // atravessar o fim/início do vídeo é contínuo, sem pulo para trás.
+      var targetT = 0, shownT = 0, settling = false, lastFrame = 0;
       var seekBusy = false, seekTimer = 0;
+      var EASE = reduce ? 1 : 0.28;   // fração do caminho percorrida a cada ~16 ms
+      var MIN_STEP = 1 / 60;          // não busca diferenças menores que ~1 quadro
       function seekDone() { seekBusy = false; clearTimeout(seekTimer); }
       video.addEventListener("seeked", seekDone);
-      function apply() {
+      function wrap(t, d) { t = t % d; return t < 0 ? t + d : t; }
+      function circDiff(a, b, d) { var x = Math.abs(a - b) % d; return Math.min(x, d - x); }
+      function frame(now) {
         raf = 0;
-        if (wantT == null) return;
+        var d = dur(); if (!d) return;
+        var dt = lastFrame ? Math.min(64, now - lastFrame) : 16.7;
+        lastFrame = now;
+        // interpolação independente da taxa de quadros
+        var k = 1 - Math.pow(1 - EASE, dt / 16.7);
+        shownT += (targetT - shownT) * k;
+        if (Math.abs(targetT - shownT) < 0.004) shownT = targetT;
+        // uma busca por vez; a próxima já usa o valor mais recente
         if (!seekBusy) {
-          var cur = video.currentTime;
-          if (Math.abs(wantT - cur) > 0.012) {
+          var want = wrap(shownT, d);
+          if (circDiff(want, video.currentTime, d) >= MIN_STEP) {
             seekBusy = true;
             clearTimeout(seekTimer);
-            seekTimer = setTimeout(seekDone, 250); // segurança se "seeked" não vier
-            try { video.currentTime = wantT; } catch (e) { seekDone(); }
+            seekTimer = setTimeout(seekDone, 250); // guardrail se "seeked" não vier
+            try { video.currentTime = want; } catch (e) { seekDone(); }
           }
         }
-        // continua no próximo quadro enquanto houver destino pendente
-        if (dragging || seekBusy) raf = requestAnimationFrame(apply);
+        var done = !dragging && shownT === targetT && !seekBusy;
+        if (done) {
+          if (settling) { settling = false; lastFrame = 0; safePlay(); } // retoma o giro automático
+          return;
+        }
+        raf = requestAnimationFrame(frame);
       }
+      function kick() { if (!raf) { lastFrame = 0; raf = requestAnimationFrame(frame); } }
+
       box.addEventListener("pointerdown", function (e) {
         if (failed || !dur()) return;
         if (e.pointerType === "mouse" && e.button !== 0) return;
         dragging = true; moved = false;
-        startX = e.clientX; startT = video.currentTime;
+        startX = e.clientX;
+        // se ainda estiver alinhando de um arraste anterior, continua de onde está
+        startT = settling ? targetT : video.currentTime;
+        if (!settling) shownT = startT;
+        settling = false;
         try { box.setPointerCapture(e.pointerId); } catch (err) {}
       });
       box.addEventListener("pointermove", function (e) {
@@ -988,17 +1014,15 @@
           box.classList.add("is-dragging");
         }
         var d = dur(); if (!d) return;
-        var t = (startT + (dx / Math.max(1, box.clientWidth)) * d) % d;
-        if (t < 0) t += d;
-        wantT = t; // acumula: só o destino mais recente importa
-        if (!raf) raf = requestAnimationFrame(apply);
+        // largura do card = uma volta completa do vídeo
+        targetT = startT + (dx / Math.max(1, box.clientWidth)) * d;
+        kick();
       });
       function end() {
         if (!dragging) return;
         dragging = false;
-        box.classList.remove("is-dragging");
-        wantT = null;
-        if (moved) safePlay();
+        box.classList.remove("is-dragging"); // dica volta assim que solta
+        if (moved) { settling = true; kick(); } // termina de alinhar e então retoma
       }
       box.addEventListener("pointerup", end);
       box.addEventListener("pointercancel", end);
