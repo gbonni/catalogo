@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
-     Catálogo Bonniart · versão #35 (entrega #35)
+     Catálogo Bonniart · versão #36 (entrega #36)
+     #36: controles da trilha unificados numa única cápsula no computador.
      #35: controles da trilha (anterior, tocar/pausar, próxima, volume − / +) no
           computador e no celular (símbolo de música abre os controles).
      #34: sem janela/card do player de vídeo; YouTube só como áudio (player fora da tela)
@@ -140,6 +141,14 @@
   .trilha-btn.is-playing .np-state{color:var(--accent)}
   .np-title{font-size:13px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .np{grid-area:mus;position:relative;display:flex;align-items:center;gap:4px;min-width:0}
+  /* cápsula única (computador) */
+  .np-bar{display:flex;align-items:center;gap:2px;height:42px;min-width:0;flex:0 1 auto;padding:0 6px 0 4px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);transition:background .15s,border-color .15s}
+  .np.is-playing .np-bar{background:var(--accent-soft);border-color:var(--accent-line)}
+  .np-bar .trilha-btn{flex:1 1 auto;width:auto;max-width:none;min-width:0;height:100%;border:0;border-radius:999px;background:transparent;padding:0 8px 0 2px}
+  .np-bar .trilha-btn.is-playing{background:transparent}
+  .np-bar .np-mini{border:0;border-radius:8px;width:24px;height:30px;background:transparent}
+  .np-bar .np-mini:hover{background:rgba(255,255,255,.06)}
+  .np-div{width:1px;height:18px;background:var(--line-2);margin:0 3px;flex-shrink:0}
   .np-mini{flex-shrink:0;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink-2);cursor:pointer;display:grid;place-items:center;padding:0;transition:color .15s,border-color .15s,background .15s}
   .np-mini:hover{color:var(--ink);border-color:var(--accent-line);background:var(--surface)}
   .np-mini:disabled{opacity:.35;cursor:default}
@@ -180,29 +189,32 @@
     .nav-cta{padding:9px 15px}
   }
   @media (min-width:1200px){
-    .trilha-btn{width:150px;max-width:150px}
-    .np-mini.np-wide{width:28px;height:28px}
+    .np-bar{width:292px}
+    .top-in{column-gap:8px}
+    .nav-main a{padding:8px 7px}
+    .nav-cta{padding:9px 14px}
+    .menu-btn{padding:0 9px}
   }
   @media (min-width:901px) and (max-width:980px){.nav-main a{padding:8px 6px;font-size:13px}.top-in{column-gap:6px}}
   /* telas médias estreitas: só o símbolo de música (a cápsula aparece no painel) */
   @media (min-width:769px) and (max-width:1099px){
-    .trilha-btn{display:none}
+    .np-bar{display:none}
     .np-more{width:40px;height:40px;border-radius:12px}
   }
   /* player do YouTube fora da área visível (só áudio; sem miniatura nem janela) */
   .yt-hidden{position:absolute;left:-10000px;top:0;width:200px;height:200px;overflow:hidden;opacity:0;pointer-events:none}
   @media (max-width:1199px){
-    .trilha-btn{width:150px;max-width:150px}
+    .np-bar{width:180px}
     .np-wide{display:none}
     .np-more{display:grid;width:34px;height:34px;border-radius:50%}
     .top-in{column-gap:10px}
     .nav-main a{padding:8px 10px}
   }
-  /* Celular (até 768px): a Trilha não aparece nem é carregada */
+  /* Celular (até 768px): só o símbolo de música, que abre os controles */
   @media (max-width:768px){
     /* celular: só o símbolo de música; os controles abrem logo abaixo do topo */
     .np{position:static}
-    .trilha-btn,.np-wide{display:none}
+    .np-bar{display:none}
     .np-more{display:grid;width:40px;height:40px;border-radius:12px}
     .np-pop{top:100%;left:0;right:0;width:auto;border-radius:0;border-width:0 0 1px;padding:12px 16px 14px}
     .np-pop-row{justify-content:center}
@@ -444,7 +456,7 @@
       <span class="logo-mark logo-img-mark" aria-hidden="true"></span>
       <span class="logo-word" aria-hidden="true"></span><span class="sr-only">Bonniart</span>
     </a>
-    <span class="ver" title="Versão do site">#35</span>
+    <span class="ver" title="Versão do site">#36</span>
     <!-- Trilha do ateliê (playlist do YouTube) no canto direito do topo, à direita do Contato.
          A Trilha tenta começar sozinha assim que o navegador permitir (primeira
          interação ou rolagem); fechar/pausar pela Trilha impede que volte sozinha.
@@ -453,18 +465,21 @@
     <!-- Trilha: cápsula "Tocando agora" (estado + nome da música), tocar/pausar e próxima.
          O player do YouTube fica fora da área visível, só para o áudio. -->
     <div class="np" id="np">
-      <!-- computador largo: anterior · cápsula · próxima · volume − / + -->
-      <button class="np-mini np-wide" type="button" data-act="prev" aria-label="Música anterior"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="2.5" height="12" rx="1"/><path d="M18 6.5v11L9.5 12z"/></svg></button>
-      <button class="trilha-btn" type="button" data-act="toggle" aria-label="Tocar trilha do ateliê">
-        <span class="np-ico"><svg class="ico-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="ico-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg></span>
-        <span class="np-txt">
-          <small class="np-state">Trilha do ateliê</small>
-          <span class="np-title">Toque para ouvir</span>
-        </span>
-      </button>
-      <button class="np-mini np-wide" type="button" data-act="next" aria-label="Próxima música"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6.5v11l8.5-5.5z"/><rect x="15.5" y="6" width="2.5" height="12" rx="1"/></svg></button>
-      <button class="np-mini np-wide" type="button" data-act="vdown" aria-label="Diminuir volume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15 12h6"/></svg></button>
-      <button class="np-mini np-wide" type="button" data-act="vup" aria-label="Aumentar volume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15 12h6M18 9v6"/></svg></button>
+      <!-- computador: uma única cápsula — anterior · tocar/pausar + "Tocando agora" e nome · próxima | volume − / + -->
+      <div class="np-bar">
+        <button class="np-mini np-wide" type="button" data-act="prev" aria-label="Música anterior"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="2.5" height="12" rx="1"/><path d="M18 6.5v11L9.5 12z"/></svg></button>
+        <button class="trilha-btn" type="button" data-act="toggle" aria-label="Tocar trilha do ateliê">
+          <span class="np-ico"><svg class="ico-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="ico-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg></span>
+          <span class="np-txt">
+            <small class="np-state">Trilha do ateliê</small>
+            <span class="np-title">Toque para ouvir</span>
+          </span>
+        </button>
+        <button class="np-mini np-wide" type="button" data-act="next" aria-label="Próxima música"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6.5v11l8.5-5.5z"/><rect x="15.5" y="6" width="2.5" height="12" rx="1"/></svg></button>
+        <span class="np-div np-wide" aria-hidden="true"></span>
+        <button class="np-mini np-wide" type="button" data-act="vdown" aria-label="Diminuir volume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15 12h6"/></svg></button>
+        <button class="np-mini np-wide" type="button" data-act="vup" aria-label="Aumentar volume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15 12h6M18 9v6"/></svg></button>
+      </div>
       <!-- telas médias e celular: botão que abre os controles -->
       <button class="np-more" type="button" aria-expanded="false" aria-label="Abrir controles da trilha">
         <svg class="np-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
@@ -1000,7 +1015,7 @@
 </button>
 
 <script>
-/* Catálogo Bonniart · versão #35 */
+/* Catálogo Bonniart · versão #36 */
 (function () {
   "use strict";
 
