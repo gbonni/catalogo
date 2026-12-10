@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <!-- ============================================================
-     Catálogo Bonniart · versão #34 (entrega #34)
+     Catálogo Bonniart · versão #35 (entrega #35)
+     #35: controles da trilha (anterior, tocar/pausar, próxima, volume − / +) no
+          computador e no celular (símbolo de música abre os controles).
      #34: sem janela/card do player de vídeo; YouTube só como áudio (player fora da tela)
           e no topo apenas "Tocando agora" + nome da música, tocar/pausar e próxima.
      #33: cápsula "Tocando agora" + nome da música e tocar/pausar no topo (computador).
@@ -137,22 +139,73 @@
   .np-state{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .trilha-btn.is-playing .np-state{color:var(--accent)}
   .np-title{font-size:13px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .np{grid-area:mus;position:relative;display:flex;align-items:center;gap:6px;min-width:0}
-  .np-next{flex-shrink:0;width:34px;height:34px;border-radius:50%;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);cursor:pointer;display:grid;place-items:center;padding:0;transition:color .15s,border-color .15s}
-  .np-next:hover{color:var(--ink);border-color:var(--accent-line)}
-  .np-next svg{width:15px;height:15px}
+  .np{grid-area:mus;position:relative;display:flex;align-items:center;gap:4px;min-width:0}
+  .np-mini{flex-shrink:0;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink-2);cursor:pointer;display:grid;place-items:center;padding:0;transition:color .15s,border-color .15s,background .15s}
+  .np-mini:hover{color:var(--ink);border-color:var(--accent-line);background:var(--surface)}
+  .np-mini:disabled{opacity:.35;cursor:default}
+  .np-mini svg{width:14px;height:14px}
+  .trilha-btn{width:170px;max-width:170px}
+  .np-more{display:none;flex-shrink:0;width:40px;height:40px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface);color:var(--accent);cursor:pointer;place-items:center;padding:0}
+  .np-more svg{width:19px;height:19px}
+  .np.pop-open .np-more{background:var(--accent-soft);border-color:var(--accent-line)}
+  /* confirmação visual sutil: barrinhas no lugar da nota enquanto toca */
+  .np-eq{display:none;align-items:flex-end;gap:2px;height:14px}
+  .np-eq i{width:3px;border-radius:2px;background:var(--accent);height:40%;animation:npEq 1s ease-in-out infinite}
+  .np-eq i:nth-child(2){animation-delay:-.3s}.np-eq i:nth-child(3){animation-delay:-.6s}
+  .np.is-playing .np-more .np-note{display:none}
+  .np.is-playing .np-more .np-eq{display:inline-flex}
+  @keyframes npEq{0%,100%{height:30%}50%{height:100%}}
+  /* painel de controles (sem vídeo) */
+  .np-pop{position:absolute;top:calc(100% + 12px);right:0;width:290px;background:rgba(20,17,25,.98);border:1px solid var(--line-2);border-radius:14px;padding:12px 14px;box-shadow:0 20px 44px -20px rgba(0,0,0,.85);z-index:56;display:none}
+  .np.pop-open .np-pop{display:block}
+  .np-pop-txt{display:flex;flex-direction:column;min-width:0;margin-bottom:10px;line-height:1.25}
+  .np-pop-txt .np-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .np.is-playing .np-pop-txt .np-state{color:var(--accent)}
+  .np-pop-row{display:flex;align-items:center;gap:6px}
+  .np-main{width:38px;height:38px;border-radius:50%;border:0;background:var(--accent-2);color:var(--on-accent);cursor:pointer;display:grid;place-items:center;padding:0}
+  .np-main svg{width:16px;height:16px}
+  .np-main .ico-play{margin-left:2px}
+  .np-main .ico-pause{display:none}
+  .np.is-playing .np-main .ico-play{display:none}
+  .np.is-playing .np-main .ico-pause{display:block}
+  .np-sep{width:1px;height:20px;background:var(--line-2);margin:0 4px}
+  .np-vol{min-width:38px;text-align:center;font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+  @media (prefers-reduced-motion:reduce){.np-eq i{animation:none;height:70%}}
+  /* topo mais justo quando a trilha completa está visível */
+  @media (min-width:901px){
+    .top-in{column-gap:10px}
+    .nav-main{gap:0}
+    .nav-main a{padding:8px 9px;font-size:13.5px}
+    .menu-btn{padding:0 11px}
+    .nav-cta{padding:9px 15px}
+  }
+  @media (min-width:1200px){
+    .trilha-btn{width:150px;max-width:150px}
+    .np-mini.np-wide{width:28px;height:28px}
+  }
+  @media (min-width:901px) and (max-width:980px){.nav-main a{padding:8px 6px;font-size:13px}.top-in{column-gap:6px}}
+  /* telas médias estreitas: só o símbolo de música (a cápsula aparece no painel) */
+  @media (min-width:769px) and (max-width:1099px){
+    .trilha-btn{display:none}
+    .np-more{width:40px;height:40px;border-radius:12px}
+  }
   /* player do YouTube fora da área visível (só áudio; sem miniatura nem janela) */
   .yt-hidden{position:absolute;left:-10000px;top:0;width:200px;height:200px;overflow:hidden;opacity:0;pointer-events:none}
   @media (max-width:1199px){
     .trilha-btn{width:150px;max-width:150px}
-    .np-next{display:none}
+    .np-wide{display:none}
+    .np-more{display:grid;width:34px;height:34px;border-radius:50%}
     .top-in{column-gap:10px}
     .nav-main a{padding:8px 10px}
   }
   /* Celular (até 768px): a Trilha não aparece nem é carregada */
   @media (max-width:768px){
-    .np{display:none !important}
-    .top-in{grid-template-areas:"logo ver . cta more" "main main main main main"!important;grid-template-columns:auto auto minmax(0,1fr) auto auto!important}
+    /* celular: só o símbolo de música; os controles abrem logo abaixo do topo */
+    .np{position:static}
+    .trilha-btn,.np-wide{display:none}
+    .np-more{display:grid;width:40px;height:40px;border-radius:12px}
+    .np-pop{top:100%;left:0;right:0;width:auto;border-radius:0;border-width:0 0 1px;padding:12px 16px 14px}
+    .np-pop-row{justify-content:center}
   }
   .logo{grid-area:logo}.ver{grid-area:ver}
   .nav-main{grid-area:main;display:flex;justify-content:center;gap:4px;min-width:0}
@@ -391,7 +444,7 @@
       <span class="logo-mark logo-img-mark" aria-hidden="true"></span>
       <span class="logo-word" aria-hidden="true"></span><span class="sr-only">Bonniart</span>
     </a>
-    <span class="ver" title="Versão do site">#34</span>
+    <span class="ver" title="Versão do site">#35</span>
     <!-- Trilha do ateliê (playlist do YouTube) no canto direito do topo, à direita do Contato.
          A Trilha tenta começar sozinha assim que o navegador permitir (primeira
          interação ou rolagem); fechar/pausar pela Trilha impede que volte sozinha.
@@ -400,20 +453,35 @@
     <!-- Trilha: cápsula "Tocando agora" (estado + nome da música), tocar/pausar e próxima.
          O player do YouTube fica fora da área visível, só para o áudio. -->
     <div class="np" id="np">
-      <button class="trilha-btn" type="button" aria-label="Tocar trilha do ateliê">
-        <span class="np-ico" aria-hidden="true">
-          <svg class="ico-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
-          <svg class="ico-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>
-          <span class="np-bars"><i></i><i></i><i></i></span>
-        </span>
+      <!-- computador largo: anterior · cápsula · próxima · volume − / + -->
+      <button class="np-mini np-wide" type="button" data-act="prev" aria-label="Música anterior"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="2.5" height="12" rx="1"/><path d="M18 6.5v11L9.5 12z"/></svg></button>
+      <button class="trilha-btn" type="button" data-act="toggle" aria-label="Tocar trilha do ateliê">
+        <span class="np-ico"><svg class="ico-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="ico-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg></span>
         <span class="np-txt">
           <small class="np-state">Trilha do ateliê</small>
           <span class="np-title">Toque para ouvir</span>
         </span>
       </button>
-      <button class="np-next" type="button" aria-label="Próxima música">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6.5v11l8.5-5.5z"/><rect x="15.5" y="6" width="2.5" height="12" rx="1"/></svg>
+      <button class="np-mini np-wide" type="button" data-act="next" aria-label="Próxima música"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6.5v11l8.5-5.5z"/><rect x="15.5" y="6" width="2.5" height="12" rx="1"/></svg></button>
+      <button class="np-mini np-wide" type="button" data-act="vdown" aria-label="Diminuir volume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15 12h6"/></svg></button>
+      <button class="np-mini np-wide" type="button" data-act="vup" aria-label="Aumentar volume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15 12h6M18 9v6"/></svg></button>
+      <!-- telas médias e celular: botão que abre os controles -->
+      <button class="np-more" type="button" aria-expanded="false" aria-label="Abrir controles da trilha">
+        <svg class="np-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+        <span class="np-eq" aria-hidden="true"><i></i><i></i><i></i></span>
       </button>
+      <div class="np-pop" role="group" aria-label="Controles da trilha">
+        <div class="np-pop-txt"><small class="np-state">Trilha do ateliê</small><span class="np-title">Toque para ouvir</span></div>
+        <div class="np-pop-row">
+          <button class="np-mini" type="button" data-act="prev" aria-label="Música anterior"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="2.5" height="12" rx="1"/><path d="M18 6.5v11L9.5 12z"/></svg></button>
+          <button class="np-main" type="button" data-act="toggle" aria-label="Tocar trilha do ateliê"><svg class="ico-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="ico-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg></button>
+          <button class="np-mini" type="button" data-act="next" aria-label="Próxima música"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6.5v11l8.5-5.5z"/><rect x="15.5" y="6" width="2.5" height="12" rx="1"/></svg></button>
+          <span class="np-sep" aria-hidden="true"></span>
+          <button class="np-mini" type="button" data-act="vdown" aria-label="Diminuir volume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15 12h6"/></svg></button>
+          <span class="np-vol" aria-live="polite">20%</span>
+          <button class="np-mini" type="button" data-act="vup" aria-label="Aumentar volume"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15 12h6M18 9v6"/></svg></button>
+        </div>
+      </div>
       <div class="yt-hidden" aria-hidden="true"><div id="yt-player"></div></div>
     </div>
     <!-- Sempre visíveis no topo: categorias principais -->
@@ -932,7 +1000,7 @@
 </button>
 
 <script>
-/* Catálogo Bonniart · versão #34 */
+/* Catálogo Bonniart · versão #35 */
 (function () {
   "use strict";
 
@@ -1399,20 +1467,21 @@
 
   // =====================================================================
   // TRILHA DO ATELIÊ (YouTube IFrame API) — só áudio, sem janela de vídeo
-  // O player do YouTube fica fora da área visível; no topo aparece apenas a
-  // cápsula "Tocando agora" + nome da música, com tocar/pausar e próxima.
-  // Tenta começar o mais cedo que o navegador permitir:
-  //  - 1 tentativa silenciosa ao carregar a página;
-  //  - pointerdown, click, keydown, touchstart, touchend, touchmove, wheel
-  //    e scroll, mantidos até a música começar de fato;
-  //  - nada é reativado depois de uma pausa manual;
-  //  - retomada em visibilitychange/pageshow se estava tocando antes.
-  // No celular (até 768px) nada disso é carregado.
+  // O player do YouTube fica fora da área visível. No topo:
+  //  - computador largo: anterior · cápsula (tocar/pausar + "Tocando agora"
+  //    + nome) · próxima · volume − / +
+  //  - telas médias: cápsula + botão de ajustes (abre os controles)
+  //  - celular: símbolo de música (com barrinhas quando toca) que abre os controles
+  // Gatilhos (computador/tablet): tentativa ao carregar + pointerdown, click,
+  // keydown, touchstart, touchend, touchmove, wheel, scroll até começar de fato;
+  // pausa manual respeitada; retomada em visibilitychange/pageshow.
+  // No celular, nada é carregado até tocar no símbolo de música.
   // =====================================================================
   safe(function () {
     var wrap = document.getElementById("np");
     var btn = wrap ? wrap.querySelector(".trilha-btn") : null;
-    var nextBtn = wrap ? wrap.querySelector(".np-next") : null;
+    var moreBtn = wrap ? wrap.querySelector(".np-more") : null;
+    var pop = wrap ? wrap.querySelector(".np-pop") : null;
     var LIST = String(CONFIG.youtubePlaylist || "").trim();
     var VOL = Number(CONFIG.trilhaVolume);
     if (!isFinite(VOL)) VOL = 0.2;
@@ -1430,17 +1499,17 @@
     function announce(isPlaying) {
       try { document.dispatchEvent(new CustomEvent("bonniart:trilha", { detail: { playing: isPlaying } })); } catch (e) {}
     }
+    function call(fn) { try { if (player && typeof player[fn] === "function") { player[fn].apply(player, [].slice.call(arguments, 1)); return true; } } catch (e) {} return false; }
 
-    // ---------- cápsula "Tocando agora" ----------
-    var npState = btn.querySelector(".np-state"), npTitle = btn.querySelector(".np-title");
+    // ---------- textos ("Tocando agora" + nome da música) ----------
     var lastTitle = "", titleTimer = 0;
     function currentTitle() {
       try { var d = player && player.getVideoData && player.getVideoData(); return d && d.title ? String(d.title) : ""; }
       catch (e) { return ""; }
     }
     function setNP(state, title) {
-      if (npState) npState.textContent = state;
-      if (npTitle) npTitle.textContent = title;
+      Array.prototype.forEach.call(wrap.querySelectorAll(".np-state"), function (el) { el.textContent = state; });
+      Array.prototype.forEach.call(wrap.querySelectorAll(".np-title"), function (el) { el.textContent = title; });
       btn.title = title && title !== "Toque para ouvir" ? title : "";
     }
     function refreshNP() {
@@ -1453,34 +1522,42 @@
       else if (st === S.BUFFERING) setNP("Carregando…", name);
       else if (st === S.PAUSED) setNP("Pausado", name);
       else setNP("Trilha do ateliê", lastTitle || "Toque para ouvir");
-      btn.setAttribute("aria-label", st === S.PLAYING ? "Pausar trilha: " + name : "Tocar trilha do ateliê");
+      wrap.classList.toggle("is-playing", st === S.PLAYING);
+      Array.prototype.forEach.call(wrap.querySelectorAll('[data-act="toggle"]'), function (b) {
+        b.setAttribute("aria-label", st === S.PLAYING ? "Pausar trilha" + (lastTitle ? ": " + lastTitle : "") : "Tocar trilha do ateliê");
+      });
     }
+    function refreshVol() {
+      var pct = Math.round(VOL * 100);
+      Array.prototype.forEach.call(wrap.querySelectorAll(".np-vol"), function (el) { el.textContent = pct + "%"; });
+      Array.prototype.forEach.call(wrap.querySelectorAll('[data-act="vdown"]'), function (b) { b.disabled = pct <= 0; });
+      Array.prototype.forEach.call(wrap.querySelectorAll('[data-act="vup"]'), function (b) { b.disabled = pct >= 100; });
+    }
+    refreshVol();
 
-    // ---------- tentativa de tocar (sempre silenciosa) ----------
+    // ---------- tentar tocar (sempre silencioso) ----------
     function tryStart(source, isGesture) {
-      if (manualPaused || playing || isMobile()) return;
+      if (manualPaused || playing) return;
       var now = Date.now();
       if (!isGesture && now - lastTry < 350) return; // rajadas de scroll/wheel/touchmove
       lastTry = now;
       if (!playerReady || !player) { pendingTry = true; loadApi(); return; }
-      try {
-        if (typeof player.setVolume === "function") player.setVolume(Math.round(VOL * 100)); // volume antes de tocar
-        if (typeof player.unMute === "function") player.unMute();
-        if (startIndex < 0) {
-          var list = null;
-          try { list = player.getPlaylist && player.getPlaylist(); } catch (e) { list = null; }
-          if (list && list.length) {
-            try { player.setShuffle(true); } catch (e) {}
-            startIndex = Math.floor(Math.random() * list.length);
-            player.playVideoAt(startIndex);   // começa por uma faixa sorteada
-            return;
-          }
+      call("setVolume", Math.round(VOL * 100)); // volume antes de tocar
+      call("unMute");
+      if (startIndex < 0) {
+        var list = null;
+        try { list = player.getPlaylist && player.getPlaylist(); } catch (e) { list = null; }
+        if (list && list.length) {
+          call("setShuffle", true);
+          startIndex = Math.floor(Math.random() * list.length);
+          call("playVideoAt", startIndex);   // começa por uma faixa sorteada
+          return;
         }
-        player.playVideo();
-      } catch (e) { /* bloqueado: os gatilhos continuam ativos */ }
+      }
+      call("playVideo");
     }
 
-    // ---------- gatilhos ----------
+    // ---------- gatilhos automáticos (computador/tablet) ----------
     var MAIN = ["pointerdown", "click", "keydown", "touchend"];
     var EXTRA = ["touchstart", "touchmove", "wheel", "scroll"];
     function onMain(e) { if (e && e.target && wrap.contains(e.target)) return; tryStart(e.type, true); }
@@ -1506,7 +1583,7 @@
           events: {
             onReady: function () {
               playerReady = true;
-              try { player.setVolume(Math.round(VOL * 100)); } catch (e) {}
+              call("setVolume", Math.round(VOL * 100));
               if (pendingTry) { pendingTry = false; lastTry = 0; tryStart("ready", false); }
             },
             onStateChange: function (e) {
@@ -1523,7 +1600,7 @@
                 removeListeners();
                 titleTimer = setInterval(function () { if (playing) refreshNP(); else clearInterval(titleTimer); }, 1500);
               } else if (e && e.data === S.PAUSED && wasPlaying && !sitePausing && !document.hidden) {
-                manualPaused = true;   // pausado por fora (teclas de mídia do sistema, etc.)
+                manualPaused = true;   // pausado por fora (teclas de mídia do sistema etc.)
                 removeListeners();
               }
               sitePausing = false;
@@ -1534,7 +1611,6 @@
       } catch (e) { player = null; }
     }
     function loadApi() {
-      if (isMobile()) return;
       if (window.YT && typeof window.YT.Player === "function") { apiState = "ready"; createPlayer(); return; }
       if (apiState !== "idle") return;
       apiState = "loading";
@@ -1551,33 +1627,59 @@
       document.head.appendChild(s);
     }
     function sitePause() {
-      if (!player || typeof player.pauseVideo !== "function") return;
+      if (!player) return;
       sitePausing = true;
-      try { player.pauseVideo(); } catch (e) { sitePausing = false; }
+      if (!call("pauseVideo")) sitePausing = false;
     }
 
-    // ---------- controles da cápsula (o controle manual sempre manda) ----------
-    btn.addEventListener("click", function () {
-      if (playing) {
-        manualPaused = true;   // pausa manual: não reativa sozinho depois
-        removeListeners();
-        sitePause();
+    // ---------- ações dos controles ----------
+    function act(name) {
+      if (name === "toggle") {
+        if (playing) { manualPaused = true; removeListeners(); sitePause(); return; } // pausa manual
+        manualPaused = false; lastTry = 0;
+        setNP("Carregando…", lastTitle || "Trilha do ateliê");
+        tryStart("botao", true);
         return;
       }
-      manualPaused = false;
-      lastTry = 0;
-      setNP("Carregando…", lastTitle || "Trilha do ateliê");
-      tryStart("botao", true);
+      if (name === "prev" || name === "next") {
+        manualPaused = false;
+        if (!playerReady || startIndex < 0) { lastTry = 0; tryStart(name, true); return; }
+        call(name === "next" ? "nextVideo" : "previousVideo");
+        if (!playing) call("playVideo");
+        return;
+      }
+      if (name === "vdown" || name === "vup") {
+        VOL = Math.max(0, Math.min(1, Math.round((VOL + (name === "vup" ? 0.1 : -0.1)) * 10) / 10));
+        call("setVolume", Math.round(VOL * 100));
+        if (VOL > 0) call("unMute");
+        refreshVol();
+      }
+    }
+    wrap.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("[data-act]") : null;
+      if (!b || !wrap.contains(b) || b.disabled) return;
+      if (isMobile() && !inited) { initLazy(); }
+      act(b.getAttribute("data-act"));
     });
-    if (nextBtn) nextBtn.addEventListener("click", function () {
-      if (!player || !playerReady) { manualPaused = false; lastTry = 0; tryStart("proxima", true); return; }
-      manualPaused = false;
-      try {
-        if (startIndex < 0) { tryStart("proxima", true); return; }
-        player.nextVideo();
-        if (!playing) player.playVideo();
-      } catch (e) {}
+
+    // ---------- painel de controles (telas médias e celular) ----------
+    function setPop(open) {
+      wrap.classList.toggle("pop-open", open);
+      if (moreBtn) {
+        moreBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        moreBtn.setAttribute("aria-label", open ? "Fechar controles da trilha" : "Abrir controles da trilha");
+      }
+    }
+    if (moreBtn) moreBtn.addEventListener("click", function () {
+      var open = !wrap.classList.contains("pop-open");
+      setPop(open);
+      // no celular, o primeiro toque no símbolo de música já começa a trilha
+      if (open && isMobile() && !everStarted && !playing) { initLazy(); manualPaused = false; lastTry = 0; tryStart("simbolo", true); }
     });
+    document.addEventListener("click", function (e) {
+      if (wrap.classList.contains("pop-open") && !wrap.contains(e.target)) setPop(false);
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") setPop(false); });
 
     // ---------- retomada ao voltar para a aba/página ----------
     document.addEventListener("visibilitychange", function () {
@@ -1589,21 +1691,22 @@
     });
     window.addEventListener("pagehide", function () { wasPlayingBeforeHide = playing; });
 
-    // ---------- início: só acima de 768px ----------
+    // ---------- início ----------
     var inited = false;
-    function init() {
+    function init() {            // computador/tablet: carrega já e arma os gatilhos
       if (inited || isMobile()) return;
       inited = true;
       addListeners();
       loadApi();
-      pendingTry = true; // tentativa inicial assim que o player ficar pronto
+      pendingTry = true;         // tentativa inicial assim que o player ficar pronto
+    }
+    function initLazy() {        // celular: só carrega quando a pessoa toca no símbolo
+      if (inited) return;
+      inited = true;
+      loadApi();
     }
     init();
-    function onMQ() {
-      if (isMobile()) { sitePause(); removeListeners(); }
-      else if (!inited) init();
-      else if (!manualPaused && !everStarted) addListeners();
-    }
+    function onMQ() { if (!isMobile() && !inited) init(); setPop(false); }
     if (MQ) {
       if (MQ.addEventListener) MQ.addEventListener("change", onMQ);
       else if (MQ.addListener) MQ.addListener(onMQ);
