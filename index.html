@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <!-- ============================================================
-     Catálogo Bonniart · versão #29 (entrega #29)
+     Catálogo Bonniart · versão #31 (entrega #31)
+     #31: Trilha (YouTube) tenta começar o mais cedo possível: tentativa ao carregar,
+          gatilhos persistentes de interação/rolagem, pausa manual respeitada e
+          retomada em visibilitychange/pageshow. Volume em CONFIG.trilhaVolume.
+     #30: som do vídeo do Koya em volume baixo (CONFIG.koyaVolume = 0.2),
+          liberado no primeiro toque/clique; botão discreto de som no card.
      #29: trilha do topo trocada para playlist do YouTube em ordem aleatória
           (ID em CONFIG.youtubePlaylist).
      #28: player do Spotify no canto direito do topo, à direita do botão Contato.
@@ -249,6 +254,13 @@
   .vid-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:12px;text-align:center;font-size:13px;color:var(--ink-3)}
   .vid.is-error{cursor:default}
   .vid-msg[hidden]{display:none}
+  .vid-sound{position:absolute;top:10px;right:10px;z-index:3;width:34px;height:34px;border-radius:50%;border:1px solid var(--line-2);background:rgba(13,11,16,.6);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:background .15s,border-color .15s}
+  .vid-sound[hidden]{display:none}
+  .vid-sound:hover{border-color:var(--accent-line)}
+  .vid-sound svg{width:16px;height:16px}
+  .vid-sound .ico-on{display:none}
+  .vid-sound.is-on .ico-on{display:block}
+  .vid-sound.is-on .ico-off{display:none}
 
   /* ---------- Grade de produtos ---------- */
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:20px}
@@ -369,11 +381,12 @@
       <span class="logo-mark logo-img-mark" aria-hidden="true"></span>
       <span class="logo-word" aria-hidden="true"></span><span class="sr-only">Bonniart</span>
     </a>
-    <span class="ver" title="Versão do site">#29</span>
+    <span class="ver" title="Versão do site">#31</span>
     <!-- Trilha do ateliê (playlist do YouTube) no canto direito do topo, à direita do Contato.
-         Nada toca ao carregar a página: a playlist só carrega quando a pessoa
-         toca em "Trilha". Para trocar a playlist, edite CONFIG.youtubePlaylist
-         no <script> no fim do arquivo. -->
+         A Trilha tenta começar sozinha assim que o navegador permitir (primeira
+         interação ou rolagem); fechar/pausar pela Trilha impede que volte sozinha.
+         Para trocar a playlist ou o volume, edite CONFIG.youtubePlaylist e
+         CONFIG.trilhaVolume no <script> no fim do arquivo. -->
     <button class="trilha-btn" type="button" aria-controls="yt-panel" aria-expanded="false" aria-label="Abrir trilha do ateliê">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
       <span class="trilha-txt">Trilha</span>
@@ -469,6 +482,10 @@
           </video>
           <canvas class="vid-cover" aria-hidden="true"></canvas>
           <span class="vid-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M4 12h16"/></svg>Arraste para girar</span>
+          <button class="vid-sound" type="button" aria-label="Ligar som do vídeo" aria-pressed="false" hidden>
+            <svg class="ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+            <svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>
+          </button>
           <p class="vid-msg" hidden>Vídeo do Koya em breve</p>
         </div>
         <div class="card-body">
@@ -900,7 +917,7 @@
 </button>
 
 <script>
-/* Catálogo Bonniart · versão #29 */
+/* Catálogo Bonniart · versão #31 */
 (function () {
   "use strict";
 
@@ -911,10 +928,16 @@
     // Como o número aparece no site. Ex.: "(11) 98765-4321"
     whatsappTexto: "(11) 99473-3477",
     // Mensagem que já aparece escrita ao tocar em "Iniciar pedido no WhatsApp"
+    // ===== SOM DO VÍDEO DO KOYA =====
+    // Volume de 0 a 1 (0.2 = 20%). Sugestão: entre 0.15 e 0.25.
+    // O vídeo sempre abre mudo; o som só liga no primeiro toque/clique na página.
+    koyaVolume: 0.2,
     // ===== TRILHA DO ATELIÊ (YouTube) =====
     // ID da playlist: o trecho depois de "list=" no link do YouTube.
     // Funciona com playlists públicas ou não listadas.
     youtubePlaylist: "OLAK5uy_lkejA6kcdE00kf8UisGo0xqiSWHhy9r8s",
+    // Volume da Trilha, de 0 a 1 (0.2 = 20%), aplicado antes de começar a tocar.
+    trilhaVolume: 0.2,
     mensagemEncomenda: "Oi, Bonniart! Vim pelo catálogo e quero fazer uma encomenda. A peça que eu quero é:"
   };
   /* ==================================== */
@@ -1022,9 +1045,62 @@
         if (reduce || failed || !ready || !visible || dragging || settling) return;
         try {
           var pr = video.play();
-          if (pr && typeof pr.catch === "function") pr.catch(function () {});
+          if (pr && typeof pr.catch === "function") pr.catch(function () {
+            // navegador recusou tocar com som: volta a tocar mudo (só visual)
+            if (!video.muted) { video.muted = true; updateSoundBtn(); try { var p2 = video.play(); if (p2 && p2.catch) p2.catch(function () {}); } catch (e2) {} }
+          });
         } catch (e) {}
       }
+
+      // ================================================================
+      // 0) SOM SUAVE (volume em CONFIG.koyaVolume)
+      // Abre mudo (regra de autoplay dos navegadores). No primeiro toque,
+      // clique ou tecla na página, o som liga no volume configurado.
+      // O botão no canto do card liga/desliga. Se a trilha do YouTube
+      // estiver tocando, o som do Koya fica mudo para não misturar.
+      // ================================================================
+      var VOL = Number(CONFIG.koyaVolume);
+      if (!isFinite(VOL)) VOL = 0.2;
+      VOL = Math.max(0, Math.min(1, VOL));
+      var soundBtn = box.querySelector(".vid-sound");
+      var unlocked = false, userMuted = false, trilhaPlaying = false;
+      function updateSoundBtn() {
+        if (!soundBtn) return;
+        var on = !video.muted;
+        soundBtn.classList.toggle("is-on", on);
+        soundBtn.setAttribute("aria-pressed", on ? "true" : "false");
+        soundBtn.setAttribute("aria-label", on ? "Desligar som do vídeo" : "Ligar som do vídeo");
+      }
+      function applyAudio() {
+        try { video.volume = VOL; } catch (e) {}
+        video.muted = !(unlocked && !userMuted && !trilhaPlaying && VOL > 0);
+        updateSoundBtn();
+      }
+      function unlock() {
+        if (unlocked) return;
+        unlocked = true;
+        document.removeEventListener("pointerdown", unlock, true);
+        document.removeEventListener("keydown", unlock, true);
+        applyAudio();
+        // dentro do próprio gesto: garante que o vídeo siga tocando já com som
+        if (ready && !video.paused) safePlay();
+      }
+      document.addEventListener("pointerdown", unlock, true);
+      document.addEventListener("keydown", unlock, true);
+      if (soundBtn) {
+        soundBtn.addEventListener("pointerdown", function (e) { e.stopPropagation(); unlock(); });
+        soundBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          userMuted = !video.muted ? true : false;
+          if (trilhaPlaying && userMuted === false) trilhaPlaying = false;
+          applyAudio();
+          if (ready && video.paused && visible && !reduce) safePlay();
+        });
+      }
+      document.addEventListener("bonniart:trilha", function (e) {
+        trilhaPlaying = !!(e && e.detail && e.detail.playing);
+        applyAudio();
+      });
 
       // ================================================================
       // 1) CARREGAMENTO CONFIÁVEL (F5 normal)
@@ -1040,6 +1116,8 @@
         box.classList.remove("is-error");
         box.classList.add("is-ready");
         if (msg) msg.hidden = true;
+        if (soundBtn) soundBtn.hidden = false;
+        applyAudio();
         initCache();
         safePlay();
       }
@@ -1049,6 +1127,7 @@
         box.classList.remove("is-ready");
         box.classList.add("is-error");
         if (msg) msg.hidden = false;
+        if (soundBtn) soundBtn.hidden = true;
       }
       function armWatchdog() {
         clearTimeout(watchdog);
@@ -1303,8 +1382,17 @@
     });
   });
 
-  // Trilha do ateliê (YouTube IFrame API): só carrega ao tocar em "Trilha",
-  // toca a playlist inteira em ordem aleatória e fecha pausando.
+  // =====================================================================
+  // TRILHA DO ATELIÊ (YouTube IFrame API)
+  // Tenta começar o som o mais cedo que o navegador permitir:
+  //  - 1 tentativa silenciosa ao carregar a página;
+  //  - tentativas em pointerdown, click, keydown, touchstart, touchend,
+  //    touchmove, wheel e scroll, mantidas até a música começar de fato;
+  //  - nada é reativado depois que a pessoa pausa/fecha a Trilha;
+  //  - retomada em visibilitychange/pageshow se estava tocando antes.
+  // O player do YouTube precisa ficar visível enquanto toca (regra do
+  // YouTube), então o painel abre sozinho assim que a música começa.
+  // =====================================================================
   safe(function () {
     var top = document.querySelector(".top");
     var btn = document.querySelector(".trilha-btn");
@@ -1312,10 +1400,20 @@
     var closeBtn = panel ? panel.querySelector(".yt-close") : null;
     var msg = panel ? panel.querySelector(".yt-msg") : null;
     var LIST = String(CONFIG.youtubePlaylist || "").trim();
-    if (!top || !btn || !panel) return;
+    var VOL = Number(CONFIG.trilhaVolume);
+    if (!isFinite(VOL)) VOL = 0.2;
+    VOL = Math.max(0, Math.min(1, VOL));
+    if (!top || !btn || !panel || !LIST) return;
 
-    var player = null, apiState = "idle", started = false;
+    var player = null, apiState = "idle", playerReady = false;
+    var playing = false;          // está tocando agora
+    var everStarted = false;      // já começou alguma vez (gatilhos encerrados)
+    var manualPaused = false;     // a pessoa pausou/fechou: nada de reativar sozinho
+    var wasPlayingBeforeHide = false;
+    var sitePausing = false;      // pausa feita pelo próprio site (não conta como manual)
+    var startIndex = -1, lastTry = 0, pendingTry = false, listenersOn = false;
 
+    function YTState() { return (window.YT && window.YT.PlayerState) || {}; }
     function setOpen(open) {
       top.classList.toggle("trilha-open", open);
       btn.setAttribute("aria-expanded", open ? "true" : "false");
@@ -1323,50 +1421,96 @@
     }
     function showMsg(text) {
       if (!msg) return;
-      var url = "https://www.youtube.com/playlist?list=" + encodeURIComponent(LIST);
       msg.innerHTML = "";
-      msg.appendChild(document.createTextNode(text + " "));
-      if (LIST) {
-        var a = document.createElement("a");
-        a.href = url; a.target = "_blank"; a.rel = "noopener";
-        a.textContent = "Abrir no YouTube";
-        msg.appendChild(a);
-      }
+      msg.appendChild(document.createTextNode(text));
+      var a = document.createElement("a");
+      a.href = "https://www.youtube.com/playlist?list=" + encodeURIComponent(LIST);
+      a.target = "_blank"; a.rel = "noopener"; a.textContent = "Abrir no YouTube";
+      msg.appendChild(a);
       msg.hidden = false;
     }
-    function shuffleAndPlay() {
-      if (!player || typeof player.setShuffle !== "function") return;
-      var tries = 0;
-      (function wait() {
-        var list = null;
-        try { list = player.getPlaylist && player.getPlaylist(); } catch (e) { list = null; }
-        if (list && list.length) {
-          try { player.setShuffle(true); } catch (e) {}
-          var i = Math.floor(Math.random() * list.length);
-          try { player.playVideoAt(i); } catch (e) {}
-          started = true;
-          return;
-        }
-        if (++tries < 40) setTimeout(wait, 250);
-        else { try { player.playVideo(); started = true; } catch (e) {} }
-      })();
+    function announce(isPlaying) {
+      // avisa o vídeo do Koya para ficar mudo enquanto a Trilha toca (sem sobrepor sons)
+      try { document.dispatchEvent(new CustomEvent("bonniart:trilha", { detail: { playing: isPlaying } })); } catch (e) {}
     }
+
+    // ---------- tentativa de tocar (sempre silenciosa) ----------
+    function tryStart(source, isGesture) {
+      if (manualPaused || playing) return;
+      var now = Date.now();
+      // rajadas de scroll/touchmove/wheel são limitadas; toques, cliques e teclas sempre tentam
+      if (!isGesture && now - lastTry < 350) return;
+      lastTry = now;
+      if (!playerReady || !player) { pendingTry = true; loadApi(); return; }
+      try {
+        if (typeof player.setVolume === "function") player.setVolume(Math.round(VOL * 100)); // volume antes de tocar
+        if (typeof player.unMute === "function") player.unMute();
+        if (startIndex < 0) {
+          var list = null;
+          try { list = player.getPlaylist && player.getPlaylist(); } catch (e) { list = null; }
+          if (list && list.length) {
+            try { player.setShuffle(true); } catch (e) {}
+            startIndex = Math.floor(Math.random() * list.length);
+            player.playVideoAt(startIndex);   // começa por uma faixa sorteada
+            return;
+          }
+        }
+        player.playVideo();
+      } catch (e) { /* bloqueado: os gatilhos continuam ativos */ }
+    }
+
+    // ---------- gatilhos ----------
+    var MAIN = ["pointerdown", "click", "keydown", "touchend"];
+    var EXTRA = ["touchstart", "touchmove", "wheel", "scroll"];
+    function onMain(e) { if (e && e.target && (btn.contains(e.target) || panel.contains(e.target))) return; tryStart(e.type, true); }
+    function onExtra(e) { tryStart(e.type, e.type === "touchstart"); }
+    function addListeners() {
+      if (listenersOn) return; listenersOn = true;
+      MAIN.forEach(function (t) { window.addEventListener(t, onMain, { capture: true, passive: true }); });
+      EXTRA.forEach(function (t) { window.addEventListener(t, onExtra, { capture: true, passive: true }); });
+    }
+    function removeListeners() {
+      // só sai quando a música começou de fato ou quando a pessoa pausou pela Trilha
+      if (!listenersOn) return; listenersOn = false;
+      MAIN.forEach(function (t) { window.removeEventListener(t, onMain, { capture: true, passive: true }); });
+      EXTRA.forEach(function (t) { window.removeEventListener(t, onExtra, { capture: true, passive: true }); });
+    }
+
+    // ---------- player ----------
     function createPlayer() {
-      if (player) return;
-      if (!window.YT || typeof window.YT.Player !== "function") return;
+      if (player || !window.YT || typeof window.YT.Player !== "function") return;
       try {
         player = new window.YT.Player("yt-player", {
           width: "100%", height: "100%",
           playerVars: { listType: "playlist", list: LIST, playsinline: 1, rel: 0, modestbranding: 1 },
           events: {
-            onReady: function () { if (top.classList.contains("trilha-open")) shuffleAndPlay(); },
-            onStateChange: function (e) {
-              btn.classList.toggle("is-playing", !!(e && window.YT && e.data === window.YT.PlayerState.PLAYING));
+            onReady: function () {
+              playerReady = true;
+              try { player.setVolume(Math.round(VOL * 100)); } catch (e) {}
+              if (pendingTry) { pendingTry = false; lastTry = 0; tryStart("ready"); }
             },
-            onError: function () { showMsg("Não foi possível tocar esta playlist aqui."); }
+            onStateChange: function (e) {
+              var S = YTState();
+              var isPlaying = !!(e && e.data === S.PLAYING);
+              playing = isPlaying;
+              btn.classList.toggle("is-playing", isPlaying);
+              announce(isPlaying);
+              if (isPlaying) {
+                everStarted = true;
+                removeListeners();
+                setOpen(true);       // o player precisa ficar visível enquanto toca
+                if (msg) msg.hidden = true;
+              } else if (e && e.data === S.PAUSED && !sitePausing && !document.hidden && top.classList.contains("trilha-open")) {
+                // pausa feita pela pessoa no próprio player (pausas do sistema com a aba oculta não contam)
+                manualPaused = true; // pausou no próprio player
+                removeListeners();
+              }
+              sitePausing = false;
+            },
+            onError: function () { if (top.classList.contains("trilha-open")) showMsg("Não foi possível tocar esta playlist aqui. "); }
           }
         });
-      } catch (e) { player = null; showMsg("Não foi possível carregar a playlist."); }
+      } catch (e) { player = null; }
     }
     function loadApi() {
       if (window.YT && typeof window.YT.Player === "function") { apiState = "ready"; createPlayer(); return; }
@@ -1381,33 +1525,54 @@
       var s = document.createElement("script");
       s.src = "https://www.youtube.com/iframe_api";
       s.async = true;
-      s.onerror = function () { apiState = "idle"; showMsg("O player do YouTube foi bloqueado ou está fora do ar."); };
+      s.onerror = function () {
+        apiState = "idle";
+        if (top.classList.contains("trilha-open")) showMsg("O player do YouTube foi bloqueado ou está fora do ar. ");
+      };
       document.head.appendChild(s);
-      setTimeout(function () {
-        if (!player && apiState === "loading") showMsg("O player do YouTube está demorando para carregar.");
-      }, 10000);
+    }
+    function sitePause() {
+      if (!player || typeof player.pauseVideo !== "function") return;
+      sitePausing = true;
+      try { player.pauseVideo(); } catch (e) { sitePausing = false; }
     }
 
+    // ---------- botão Trilha (controle manual sempre manda) ----------
     btn.addEventListener("click", function () {
       var open = !top.classList.contains("trilha-open");
-      setOpen(open);
-      if (!open) { try { if (player && player.pauseVideo) player.pauseVideo(); } catch (e) {} return; }
-      if (!LIST) { showMsg("Nenhuma playlist configurada."); return; }
-      if (!player) loadApi();
-      else if (!started) shuffleAndPlay();
-      else { try { player.playVideo(); } catch (e) {} }
-    });
-    if (closeBtn) closeBtn.addEventListener("click", function () {
-      setOpen(false);
-      // O YouTube não permite tocar com o player escondido: fechar pausa a música.
-      try { if (player && player.pauseVideo) player.pauseVideo(); } catch (e) {}
-    });
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && top.classList.contains("trilha-open")) {
+      if (!open) {
+        // fechar = pausa manual: não reativa sozinho depois
+        manualPaused = true;
+        removeListeners();
         setOpen(false);
-        try { if (player && player.pauseVideo) player.pauseVideo(); } catch (err) {}
+        sitePause();
+        return;
       }
+      manualPaused = false;
+      setOpen(true);
+      lastTry = 0;
+      tryStart("botao");
     });
+    function closeManual() { manualPaused = true; removeListeners(); setOpen(false); sitePause(); }
+    if (closeBtn) closeBtn.addEventListener("click", closeManual);
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && top.classList.contains("trilha-open")) closeManual();
+    });
+
+    // ---------- retomada ao voltar para a aba/página ----------
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) { wasPlayingBeforeHide = playing; return; }
+      if (wasPlayingBeforeHide && !manualPaused && !playing) { lastTry = 0; tryStart("visibilitychange"); }
+    });
+    window.addEventListener("pageshow", function (e) {
+      if (e && e.persisted && wasPlayingBeforeHide && !manualPaused && !playing) { lastTry = 0; tryStart("pageshow"); }
+    });
+    window.addEventListener("pagehide", function () { wasPlayingBeforeHide = playing; });
+
+    // ---------- início: carrega o player e faz a tentativa silenciosa ----------
+    addListeners();
+    loadApi();
+    pendingTry = true; // tentativa inicial assim que o player ficar pronto
   });
 
   // Menu mobile
