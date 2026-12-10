@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
-     Catálogo Bonniart · versão #16 (entrega #16)
+     Catálogo Bonniart · versão #17 (entrega #17)
+     #17: vídeo do Koya só visual (mudo, automático, em loop) com giro por arraste.
      #16: teste de vídeo no card Koya (videos/planeta-tierra-3d.mp4).
      #15: topo com categorias e Contato sempre visíveis; demais seções em "Mais".
      #14: etiqueta do WhatsApp "Faça já sua encomenda".
@@ -180,21 +181,22 @@
   .foto.has-img{border:0;padding:0;background:#16131a}
   .foto.has-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
-  /* ---------- Vídeo no card ---------- */
-  .vid{position:relative;aspect-ratio:1/1;border-radius:var(--radius-sm);overflow:hidden;background:radial-gradient(90% 80% at 50% 35%,#1e1825,#09080b);border:1px solid var(--line)}
-  .vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
-  .vid.is-playing video,.vid.is-paused video{opacity:1}
-  .vid-tag{position:absolute;top:10px;left:10px;z-index:2;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:rgba(13,11,16,.6);border:1px solid var(--line-2);border-radius:999px;padding:3px 10px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-  .vid-play{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:transparent;border:0;cursor:pointer;color:var(--ink);font:inherit}
-  .vid-btn{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:rgba(201,168,245,.16);border:1px solid var(--accent-line);color:var(--accent);transition:background .15s}
-  .vid-btn svg{width:24px;height:24px;margin-left:3px}
-  .vid-play:hover .vid-btn{background:rgba(201,168,245,.26)}
-  .vid-lbl{font-size:13px;font-weight:500;color:var(--ink-2)}
-  .vid.is-playing .vid-play{opacity:0}
-  .vid.is-paused .vid-play{background:rgba(9,8,11,.35)}
-  .vid.is-paused .vid-btn{background:rgba(13,11,16,.7)}
-  .vid-msg{position:absolute;left:12px;right:12px;bottom:14px;z-index:2;text-align:center;font-size:12px;color:var(--ink-3)}
-  .vid.is-error .vid-btn{opacity:.4}
+  /* ---------- Vídeo no card (só visual, giro por arraste) ---------- */
+  .vid{position:relative;aspect-ratio:1/1;border-radius:var(--radius-sm);overflow:hidden;background:radial-gradient(90% 80% at 50% 35%,#1e1825,#09080b);border:1px solid var(--line);cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+  .vid.is-dragging{cursor:grabbing}
+  .vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0;transition:opacity .4s}
+  .vid.is-ready video{opacity:1}
+  .vid video::-webkit-media-controls{display:none !important}
+  .vid video::-webkit-media-controls-enclosure{display:none !important}
+  .vid video::-webkit-media-controls-panel{display:none !important}
+  .vid video::-webkit-media-controls-start-playback-button{display:none !important;-webkit-appearance:none}
+  .vid-hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:11.5px;font-weight:500;color:var(--ink);background:rgba(13,11,16,.6);border:1px solid var(--line-2);border-radius:999px;padding:4px 11px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:none;opacity:0;transition:opacity .3s}
+  .vid-hint svg{width:14px;height:14px}
+  .vid.is-ready .vid-hint{opacity:1}
+  .vid.is-ready.was-dragged .vid-hint{opacity:0}
+  .vid-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:12px;text-align:center;font-size:13px;color:var(--ink-3)}
+  .vid.is-error{cursor:default}
+  .vid-msg[hidden]{display:none}
 
   /* ---------- Grade de produtos ---------- */
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:20px}
@@ -315,7 +317,7 @@
       <span class="logo-mark logo-img-mark" aria-hidden="true"></span>
       <span class="logo-word">Bonniart</span>
     </a>
-    <span class="ver" title="Versão do site">#16</span>
+    <span class="ver" title="Versão do site">#17</span>
     <!-- Sempre visíveis no topo: categorias principais -->
     <nav class="nav-main" aria-label="Categorias">
       <a href="#amigurumis">Amigurumis</a>
@@ -388,18 +390,15 @@
     <div class="grid">
       <!-- Produto -->
       <article class="card">
-        <!-- TESTE DE VÍDEO (#16): coloque o arquivo em videos/planeta-tierra-3d.mp4.
-             preload="none": nada é baixado até o visitante tocar em "Ver vídeo". -->
+        <!-- TESTE DE VÍDEO: arquivo em videos/planeta-tierra-3d.mp4.
+             Só visual: mudo, automático, em loop, sem barra de controles.
+             Arraste na horizontal para girar para frente e para trás. -->
         <div class="vid" data-vid>
-          <video muted loop playsinline preload="none" aria-label="Vídeo do amigurumi Koya">
+          <video muted autoplay loop playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="Koya girando">
             <source src="videos/planeta-tierra-3d.mp4" type="video/mp4">
           </video>
-          <span class="vid-tag">Vídeo</span>
-          <button class="vid-play" type="button" aria-label="Ver ou pausar o vídeo do Koya">
-            <span class="vid-btn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>
-            <span class="vid-lbl">Ver vídeo</span>
-          </button>
-          <p class="vid-msg" role="status" hidden>Vídeo ainda não publicado</p>
+          <span class="vid-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M4 12h16"/></svg>Arraste para girar</span>
+          <p class="vid-msg" hidden>Vídeo do Koya em breve</p>
         </div>
         <div class="card-body">
           <h3>Koya</h3>
@@ -830,7 +829,7 @@
 </button>
 
 <script>
-/* Catálogo Bonniart · versão #16 */
+/* Catálogo Bonniart · versão #17 */
 (function () {
   "use strict";
 
@@ -907,49 +906,95 @@
     });
   });
 
-  // Vídeo nos cards: só carrega ao tocar; pausa fora da tela; sem erro se o arquivo faltar
+  // Vídeo nos cards: só visual (mudo, automático, em loop) + giro por arraste horizontal
   safe(function () {
+    var reduce = false;
+    try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
     var boxes = document.querySelectorAll("[data-vid]");
     Array.prototype.forEach.call(boxes, function (box) {
       var video = box.querySelector("video");
-      var btn = box.querySelector(".vid-play");
       var msg = box.querySelector(".vid-msg");
-      var lbl = box.querySelector(".vid-lbl");
-      if (!video || !btn) return;
-      var failed = false;
+      if (!video) return;
+      video.muted = true;
+      video.defaultMuted = true;
+      video.controls = false;
+      video.removeAttribute("controls");
+      if (reduce) { video.autoplay = false; video.removeAttribute("autoplay"); safePause(); }
+
+      var visible = true, dragging = false, moved = false, failed = false;
+      var startX = 0, startT = 0, wantT = null, raf = 0;
+
+      function safePause() { try { video.pause(); } catch (e) {} }
+      function safePlay() {
+        if (reduce || failed || !visible || dragging) return;
+        try {
+          var pr = video.play();
+          if (pr && typeof pr.catch === "function") pr.catch(function () {});
+        } catch (e) {}
+      }
       function fail() {
         failed = true;
-        box.classList.remove("is-playing", "is-paused");
+        box.classList.remove("is-ready");
         box.classList.add("is-error");
         if (msg) msg.hidden = false;
-        if (lbl) lbl.textContent = "Tentar de novo";
       }
       var srcs = video.querySelectorAll("source");
       if (srcs.length) srcs[srcs.length - 1].addEventListener("error", fail);
       video.addEventListener("error", fail);
-      video.addEventListener("playing", function () {
-        failed = false;
-        box.classList.remove("is-error", "is-paused");
-        box.classList.add("is-playing");
-        if (msg) msg.hidden = true;
-      });
-      video.addEventListener("pause", function () {
-        if (failed) return;
-        box.classList.remove("is-playing");
-        box.classList.add("is-paused");
-        if (lbl) lbl.textContent = "Continuar";
-      });
-      function play() {
-        if (box.classList.contains("is-error")) { box.classList.remove("is-error"); video.load(); }
-        var pr;
-        try { pr = video.play(); } catch (e) { fail(); return; }
-        if (pr && typeof pr.catch === "function") pr.catch(function () { /* tratado pelo evento de erro */ });
+      // O erro pode ter acontecido antes do script rodar (arquivo ainda não publicado)
+      if (video.networkState === 3 || video.error) fail();
+      function ready() { if (!failed) box.classList.add("is-ready"); }
+      video.addEventListener("loadeddata", ready);
+      if (video.readyState >= 2) ready();
+      video.addEventListener("loadeddata", safePlay);
+
+      // Arraste: horizontal controla o tempo (giro); vertical continua rolando a página
+      function dur() { var d = video.duration; return (isFinite(d) && d > 0) ? d : 0; }
+      function apply() {
+        raf = 0;
+        if (wantT == null) return;
+        try { video.currentTime = wantT; } catch (e) {}
       }
-      btn.addEventListener("click", function () { if (!video.paused) video.pause(); else play(); });
+      box.addEventListener("pointerdown", function (e) {
+        if (failed || !dur()) return;
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        dragging = true; moved = false;
+        startX = e.clientX; startT = video.currentTime;
+        try { box.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      box.addEventListener("pointermove", function (e) {
+        if (!dragging) return;
+        var dx = e.clientX - startX;
+        if (!moved) {
+          if (Math.abs(dx) < 4) return;
+          moved = true;
+          safePause();
+          box.classList.add("is-dragging", "was-dragged");
+        }
+        var d = dur(); if (!d) return;
+        var t = (startT + (dx / Math.max(1, box.clientWidth)) * d) % d;
+        if (t < 0) t += d;
+        wantT = t;
+        if (!raf) raf = requestAnimationFrame(apply);
+      });
+      function end() {
+        if (!dragging) return;
+        dragging = false;
+        box.classList.remove("is-dragging");
+        if (moved) safePlay();
+      }
+      box.addEventListener("pointerup", end);
+      box.addEventListener("pointercancel", end);
+      box.addEventListener("lostpointercapture", end);
+
+      // Economia: pausa fora da tela e retoma ao voltar
       if ("IntersectionObserver" in window) {
         new IntersectionObserver(function (es) {
-          es.forEach(function (en) { if (!en.isIntersecting && !video.paused) video.pause(); });
-        }, { threshold: 0.2 }).observe(box);
+          es.forEach(function (en) {
+            visible = en.isIntersecting;
+            if (visible) safePlay(); else safePause();
+          });
+        }, { threshold: 0.1 }).observe(box);
       }
     });
   });
