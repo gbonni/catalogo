@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
-     Catálogo Bonniart · versão #17 (entrega #17)
+     Catálogo Bonniart · versão #18 (entrega #18)
+     #18: dica "Arraste para girar" some só durante o arraste; arraste mais fluido.
      #17: vídeo do Koya só visual (mudo, automático, em loop) com giro por arraste.
      #16: teste de vídeo no card Koya (videos/planeta-tierra-3d.mp4).
      #15: topo com categorias e Contato sempre visíveis; demais seções em "Mais".
@@ -193,7 +194,7 @@
   .vid-hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:11.5px;font-weight:500;color:var(--ink);background:rgba(13,11,16,.6);border:1px solid var(--line-2);border-radius:999px;padding:4px 11px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:none;opacity:0;transition:opacity .3s}
   .vid-hint svg{width:14px;height:14px}
   .vid.is-ready .vid-hint{opacity:1}
-  .vid.is-ready.was-dragged .vid-hint{opacity:0}
+  .vid.is-ready.is-dragging .vid-hint{opacity:0}
   .vid-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:12px;text-align:center;font-size:13px;color:var(--ink-3)}
   .vid.is-error{cursor:default}
   .vid-msg[hidden]{display:none}
@@ -317,7 +318,7 @@
       <span class="logo-mark logo-img-mark" aria-hidden="true"></span>
       <span class="logo-word">Bonniart</span>
     </a>
-    <span class="ver" title="Versão do site">#17</span>
+    <span class="ver" title="Versão do site">#18</span>
     <!-- Sempre visíveis no topo: categorias principais -->
     <nav class="nav-main" aria-label="Categorias">
       <a href="#amigurumis">Amigurumis</a>
@@ -829,7 +830,7 @@
 </button>
 
 <script>
-/* Catálogo Bonniart · versão #17 */
+/* Catálogo Bonniart · versão #18 */
 (function () {
   "use strict";
 
@@ -950,10 +951,25 @@
 
       // Arraste: horizontal controla o tempo (giro); vertical continua rolando a página
       function dur() { var d = video.duration; return (isFinite(d) && d > 0) ? d : 0; }
+      // Busca de quadro com controle: aplica no ritmo do requestAnimationFrame
+      // e nunca dispara uma nova busca enquanto a anterior não terminou.
+      var seekBusy = false, seekTimer = 0;
+      function seekDone() { seekBusy = false; clearTimeout(seekTimer); }
+      video.addEventListener("seeked", seekDone);
       function apply() {
         raf = 0;
         if (wantT == null) return;
-        try { video.currentTime = wantT; } catch (e) {}
+        if (!seekBusy) {
+          var cur = video.currentTime;
+          if (Math.abs(wantT - cur) > 0.012) {
+            seekBusy = true;
+            clearTimeout(seekTimer);
+            seekTimer = setTimeout(seekDone, 250); // segurança se "seeked" não vier
+            try { video.currentTime = wantT; } catch (e) { seekDone(); }
+          }
+        }
+        // continua no próximo quadro enquanto houver destino pendente
+        if (dragging || seekBusy) raf = requestAnimationFrame(apply);
       }
       box.addEventListener("pointerdown", function (e) {
         if (failed || !dur()) return;
@@ -969,18 +985,19 @@
           if (Math.abs(dx) < 4) return;
           moved = true;
           safePause();
-          box.classList.add("is-dragging", "was-dragged");
+          box.classList.add("is-dragging");
         }
         var d = dur(); if (!d) return;
         var t = (startT + (dx / Math.max(1, box.clientWidth)) * d) % d;
         if (t < 0) t += d;
-        wantT = t;
+        wantT = t; // acumula: só o destino mais recente importa
         if (!raf) raf = requestAnimationFrame(apply);
       });
       function end() {
         if (!dragging) return;
         dragging = false;
         box.classList.remove("is-dragging");
+        wantT = null;
         if (moved) safePlay();
       }
       box.addEventListener("pointerup", end);
