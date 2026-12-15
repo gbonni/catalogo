@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <!-- ============================================================
-     Catálogo Bonniart · versão #56 (entrega #56)
+     Catálogo Bonniart · versão #57 (entrega #57)
+     #57: giro por arraste nítido: quadros guardados no tamanho real exibido no card
+          (inclusive em telas de alta densidade) e camada de cópia no mesmo tamanho;
+          acompanha o novo pequeno-principe.mp4 com quadro-chave a cada 1/3 s (busca rápida).
      #56: vídeo do Pequeno Príncipe (vertical) enquadrado pelo topo, sem cortar a cabeça;
           giro por arraste mais fluido: durante o arraste só desenha quadros já guardados
           (sem pedir buscas ao vídeo a cada movimento) e alinha o vídeo uma vez ao soltar.
@@ -494,7 +497,7 @@
       <span class="logo-mark logo-img-mark" aria-hidden="true"></span>
       <span class="logo-word" aria-hidden="true"></span><span class="sr-only">Bonniart</span>
     </a>
-    <span class="ver" title="Versão do site">#56</span>
+    <span class="ver" title="Versão do site">#57</span>
     <!-- Trilha do ateliê (vídeo único do YouTube, em loop) no canto direito do topo, à direita do Contato.
          A Trilha tenta começar sozinha assim que o navegador permitir (primeira
          interação ou rolagem); fechar/pausar pela Trilha impede que volte sozinha.
@@ -848,7 +851,7 @@
              Mesmo comportamento do Koya: automático, em loop sem piscada, giro por arraste. -->
         <div class="vid vid-retrato" data-vid>
           <video muted autoplay loop playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="Pequeno Príncipe girando">
-            <source src="videos/pequeno-principe.mp4?v=50" type="video/mp4">
+            <source src="videos/pequeno-principe.mp4?v=57" type="video/mp4">
           </video>
           <canvas class="vid-cover" aria-hidden="true"></canvas>
           <span class="vid-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M4 12h16"/></svg>Arraste para girar</span>
@@ -1064,7 +1067,7 @@
 </button>
 
 <script>
-/* Catálogo Bonniart · versão #56 */
+/* Catálogo Bonniart · versão #57 */
 (function () {
   "use strict";
 
@@ -1285,12 +1288,17 @@
         if (!canCache || NF) return;
         var d = dur(), vw = video.videoWidth, vh = video.videoHeight;
         if (!d || !vw || !vh) return;
+        // Quadros guardados no tamanho em que o vídeo aparece de verdade no card
+        // (largura na tela × densidade da tela, até 2x): a cópia fica tão nítida
+        // quanto o vídeo. A quantidade de quadros se ajusta a um limite de memória.
         var mem = navigator.deviceMemory || 4;
-        var maxF = mem < 4 ? 60 : 120;
-        var side = mem < 4 ? 240 : 360;
-        NF = Math.max(12, Math.min(maxF, Math.round(d * 30)));
-        var sc = Math.min(1, side / Math.max(vw, vh));
+        var dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+        var rc = video.getBoundingClientRect();
+        var sc = rc.width > 0 ? Math.min(1, (rc.width * dpr) / vw) : Math.min(1, 360 / Math.max(vw, vh));
         CW = Math.max(1, Math.round(vw * sc)); CH = Math.max(1, Math.round(vh * sc));
+        var budget = (mem < 4 ? 40 : 96) * 1048576;          // bytes para a cópia dos quadros
+        var byMem = Math.floor(budget / (CW * CH * 4));
+        NF = Math.max(24, Math.min(120, byMem, Math.round(d * 30)));
         frames = new Array(NF);
         try { video.requestVideoFrameCallback(onVideoFrame); } catch (e) { canCache = false; }
       }
@@ -1302,7 +1310,7 @@
           if (!frames[idx]) {
             capBusy = true;
             try {
-              createImageBitmap(video, { resizeWidth: CW, resizeHeight: CH, resizeQuality: "medium" })
+              createImageBitmap(video, { resizeWidth: CW, resizeHeight: CH, resizeQuality: "high" })
                 .then(function (bm) { frames[idx] = bm; })
                 .catch(function () {})
                 .then(function () { capBusy = false; });
@@ -1472,9 +1480,11 @@
         loopJumping = true;
         if (ctx && video.videoWidth) {
           try {
-            if (cover.width !== video.videoWidth) cover.width = video.videoWidth;
-            if (cover.height !== video.videoHeight) cover.height = video.videoHeight;
-            ctx.drawImage(video, 0, 0, cover.width, cover.height);
+            var w = CW || video.videoWidth, h = CH || video.videoHeight; // mesmo tamanho dos quadros guardados
+            if (cover.width !== w) cover.width = w;
+            if (cover.height !== h) cover.height = h;
+            ctx.imageSmoothingQuality = "high";
+            ctx.drawImage(video, 0, 0, w, h);
             cover.classList.add("on");
           } catch (e) { hideCover(); }
         }
