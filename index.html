@@ -1,6 +1,18 @@
 <!DOCTYPE html>
 <!-- ============================================================
-     Catálogo Bonniart · versão #46 (entrega #46)
+     Catálogo Bonniart · versão #54 (entrega #54)
+     #54: descrição do Pequeno Príncipe trocada pela do personagem.
+     #53: descrição curta do Pequeno Príncipe.
+     #52: título do card: "Pequeno Príncipe + Base customizada".
+     #51: tamanho do Pequeno Príncipe: ~12 cm.
+     #50: primeiro item de "Personalizados e Exemplos" ligado ao vídeo editado pela dona
+          (videos/pequeno-principe.mp4); ?v=50 força o navegador a buscar o arquivo novo.
+     #49: novo pequeno-principe.mp4 (começa de frente, volta completa sem quadro repetido,
+          balanço da peça estabilizado, sombra do fundo suavizada); endereço com ?v=49
+          para o navegador não usar o vídeo antigo guardado em cache.
+     #48: primeiro item de "Personalizados e Exemplos" com o vídeo do Pequeno Príncipe
+          (videos/pequeno-principe.mp4): mudo, em loop, giro por arraste, como o Koya.
+     #47: título "Referências & Eventos" com "Eventos" em maiúscula.
      #46: volume inicial da trilha reduzido para 10%.
      #45: ondas em ciclo perfeito (sem salto visível quando a animação recomeça).
      #44: onda de trás no meio-termo entre #0a080d e #0e0c12.
@@ -472,7 +484,7 @@
       <span class="logo-mark logo-img-mark" aria-hidden="true"></span>
       <span class="logo-word" aria-hidden="true"></span><span class="sr-only">Bonniart</span>
     </a>
-    <span class="ver" title="Versão do site">#46</span>
+    <span class="ver" title="Versão do site">#54</span>
     <!-- Trilha do ateliê (vídeo único do YouTube, em loop) no canto direito do topo, à direita do Contato.
          A Trilha tenta começar sozinha assim que o navegador permitir (primeira
          interação ou rolagem); fechar/pausar pela Trilha impede que volte sozinha.
@@ -530,7 +542,7 @@
       </button>
       <nav class="nav" id="nav" aria-label="Mais seções">
         <a href="#como-trabalhamos">Como trabalhamos</a>
-        <a href="#referencias">Referências &amp; eventos</a>
+        <a href="#referencias">Referências &amp; Eventos</a>
         <a href="#quem-somos">Quem somos</a>
       </nav>
     </div>
@@ -821,12 +833,22 @@
     <div class="grid">
       <!-- Exemplo -->
       <article class="card">
-        <div class="foto" data-src="img/personalizado-1.jpg" data-label="Personalizado 1"></div>
+        <!-- Vídeo do Pequeno Príncipe: arquivo em videos/pequeno-principe.mp4 (editado e enviado pela Bonniart).
+             Ao trocar o arquivo, aumente o número de ?v= para o navegador não usar o vídeo antigo.
+             Mesmo comportamento do Koya: automático, em loop sem piscada, giro por arraste. -->
+        <div class="vid" data-vid>
+          <video muted autoplay loop playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="Pequeno Príncipe girando">
+            <source src="videos/pequeno-principe.mp4?v=50" type="video/mp4">
+          </video>
+          <canvas class="vid-cover" aria-hidden="true"></canvas>
+          <span class="vid-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M4 12h16"/></svg>Arraste para girar</span>
+          <p class="vid-msg" hidden>Vídeo do Pequeno Príncipe em breve</p>
+        </div>
         <div class="card-body">
-          <h3><span class="ph">[Nome da peça]</span></h3>
-          <p class="card-desc"><span class="ph">[O que foi pedido e como ficou]</span></p>
-          <div class="card-meta"><span class="card-obs">Tamanho: ~<span class="ph">[__]</span> cm</span></div>
-          <a class="card-cta" href="#contato" data-pedido="um personalizado parecido com o exemplo 1">Quero um assim</a>
+          <h3>Pequeno Príncipe + Base customizada</h3>
+          <p class="card-desc">O menino de um pequeno asteroide que viaja pelo universo no clássico de Antoine de Saint-Exupéry, sempre curioso e cheio de perguntas.</p>
+          <div class="card-meta"><span class="card-obs">Tamanho: ~12 cm</span></div>
+          <a class="card-cta" href="#contato" data-pedido="um personalizado parecido com o Pequeno Príncipe">Quero um assim</a>
         </div>
       </article>
       <!-- Exemplo -->
@@ -919,7 +941,7 @@
     <div class="sec-head">
       <div>
         <div class="eyebrow">Clientes e feiras</div>
-        <h2>Referências &amp; eventos</h2>
+        <h2>Referências &amp; Eventos</h2>
         <p>Feedbacks de clientes, peças entregues e os eventos e feiras de que a Bonniart participa.</p>
       </div>
     </div>
@@ -1033,7 +1055,7 @@
 </button>
 
 <script>
-/* Catálogo Bonniart · versão #46 */
+/* Catálogo Bonniart · versão #54 */
 (function () {
   "use strict";
 
