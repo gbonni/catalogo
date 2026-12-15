@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <!-- ============================================================
-     Catálogo Bonniart · versão #70 (entrega #70)
+     Catálogo Bonniart · versão #71 (entrega #71)
+     #71: quadro inicial nítido antes do 1º arraste: o preparo do giro passou a usar uma
+          cópia invisível do vídeo, então nenhuma camada cobre o vídeo parado; o 1º quadro
+          é decodificado em loadeddata/canplay sem tocar.
      #70: Personalizados e Exemplos: vitrine de exemplos primeiro; "Como funciona o sob
           medida" e "Medidas de referência" vêm logo abaixo.
      #69: vídeos interativos parados no quadro inicial (sem tocar sozinhos), girando só
@@ -390,7 +393,7 @@
   /* ---------- Vídeo no card (só visual, giro por arraste) ---------- */
   .vid{position:relative;aspect-ratio:1/1;border-radius:var(--radius-sm);overflow:hidden;background:radial-gradient(90% 80% at 50% 35%,#3a0f18,#120507);border:1px solid var(--line);cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
   .vid.is-dragging{cursor:grabbing}
-  .vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0;transition:opacity .4s}
+  .vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0}  /* aparece já nítido, sem esmaecer */
   .vid.is-ready video{opacity:1}
   .vid-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0}
   .vid-cover.on{opacity:1}
@@ -541,7 +544,7 @@
       <span class="logo-mark logo-img-mark" aria-hidden="true"></span>
       <span class="logo-word" aria-hidden="true"></span><span class="sr-only">Bonniart</span>
     </a>
-    <span class="ver" title="Versão do site">#70</span>
+    <span class="ver" title="Versão do site">#71</span>
     <!-- Trilha do ateliê (vídeo único do YouTube, em loop) no canto direito do topo, à direita do Contato.
          A Trilha tenta começar sozinha assim que o navegador permitir (primeira
          interação ou rolagem); fechar/pausar pela Trilha impede que volte sozinha.
@@ -1123,7 +1126,7 @@
 </button>
 
 <script>
-/* Catálogo Bonniart · versão #70 */
+/* Catálogo Bonniart · versão #71 */
 (function () {
   "use strict";
 
@@ -1272,10 +1275,20 @@
         if (msg) msg.hidden = true;
         initCache();
         safePlay();
-        // alguns celulares só pintam o 1º quadro de um vídeo parado depois de uma busca
-        if (STATIC && video.paused && video.currentTime === 0) { try { video.currentTime = 0.001; } catch (e) {} }
+        firstFrame();
         setTimeout(startWarm, 400);
       }
+      // Quadro inicial nítido: o vídeo fica pausado e recebe uma busca mínima, que obriga
+      // o navegador (inclusive no iPhone) a decodificar e pintar o 1º quadro de verdade.
+      var firstDone = false;
+      function firstFrame() {
+        if (!STATIC || firstDone || video.readyState < 2) return;
+        firstDone = true;
+        safePause();
+        try { if (video.currentTime < 0.01) video.currentTime = 0.001; } catch (e) {}
+      }
+      video.addEventListener("loadeddata", firstFrame);
+      video.addEventListener("canplay", firstFrame);
       function showFail() {
         failed = true; ready = false;
         clearTimeout(watchdog);
@@ -1413,72 +1426,75 @@
       }
 
       // ----------------------------------------------------------------
-      // Preparo em segundo plano (vídeo parado): a imagem do quadro inicial
-      // fica fixa por cima, enquanto o vídeo, por baixo, passa pelos pontos
-      // da volta e guarda cada quadro. Assim o primeiro arraste já é direto.
-      // Para na hora se a pessoa tocar no vídeo ou se ele sair da tela.
+      // Preparo em segundo plano (vídeo parado): uma cópia INVISÍVEL do vídeo
+      // passa pelos pontos da volta e guarda cada quadro. O vídeo que aparece
+      // no card não se mexe e não fica coberto por nada, então o quadro inicial
+      // continua nítido. Assim o primeiro arraste já é direto.
+      // Para se a pessoa tocar no vídeo ou se ele sair da tela.
       // ----------------------------------------------------------------
-      var warming = false, warmHome = 0, warmTimer = 0, warmSkip = null, warmFails = 0, tapAfterWarm = false;
-      function coverFromVideo() {
-        if (!ctx || !video.videoWidth) return false;
-        try {
-          var w = CW || video.videoWidth, h = CH || video.videoHeight;
-          if (cover.width !== w) cover.width = w;
-          if (cover.height !== h) cover.height = h;
-          ctx.imageSmoothingQuality = "high";
-          ctx.drawImage(video, 0, 0, w, h);
-          cover.classList.add("on");
-          return true;
-        } catch (e) { return false; }
-      }
+      var warming = false, warmTimer = 0, warmSkip = null, warmFails = 0, wv = null;
       function nextMissing() {
         for (var i = 0; i < NF; i++) if (!frames[i] && !(warmSkip && warmSkip[i])) return i;
         return -1;
       }
+      function warmVideo() {
+        if (wv) return wv;
+        try {
+          wv = document.createElement("video");
+          wv.muted = true; wv.defaultMuted = true; wv.playsInline = true;
+          wv.setAttribute("playsinline", ""); wv.setAttribute("muted", "");
+          wv.setAttribute("aria-hidden", "true"); wv.tabIndex = -1;
+          wv.preload = "auto";
+          wv.style.cssText = "position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none";
+          wv.src = video.currentSrc || SRC;
+          box.appendChild(wv);
+        } catch (e) { wv = null; }
+        return wv;
+      }
       function startWarm() {
         if (!STATIC || warming || !canCache || !frames || !NF || !ready || failed || !visible) return;
-        if (dragging || settling || noSeek || video.readyState < 2 || video.seeking) return;
+        if (dragging || settling) return;
         if (!warmSkip) warmSkip = new Array(NF);
         if (nextMissing() < 0) return;
-        if (!coverFromVideo()) return;
-        warming = true; warmHome = video.currentTime;
-        warmStep();
-      }
-      function stopWarm(goHome) {
-        warming = false; clearTimeout(warmTimer);
-        if (goHome) {
-          try { video.currentTime = warmHome; } catch (e) {}
-          hideCoverAfterPaint();
+        var v2 = warmVideo(); if (!v2) return;
+        warming = true;
+        if (v2.readyState >= 1) warmStep();
+        else {
+          var go = function () { v2.removeEventListener("loadedmetadata", go); warmStep(); };
+          v2.addEventListener("loadedmetadata", go);
+          warmTimer = setTimeout(function () { v2.removeEventListener("loadedmetadata", go); stopWarm(); }, 8000);
         }
       }
+      function stopWarm() { warming = false; clearTimeout(warmTimer); }
       function warmStep() {
         clearTimeout(warmTimer);
         if (!warming) return;
-        if (!visible) { stopWarm(true); return; }
+        if (!visible || dragging || settling) { stopWarm(); return; }
         var d = dur(), i = nextMissing();
-        if (!d || i < 0) { stopWarm(true); return; }
-        var t = seekable((i + 0.5) / NF * d, d), done = false;
+        if (!d || i < 0) { stopWarm(); return; }
+        var t = Math.min(d - 0.12, (i + 0.5) / NF * d), done = false;
         var fail = function () {
           if (done || !warming) return; done = true;
           warmSkip[i] = true;
-          if (++warmFails > 6) { stopWarm(true); return; }
+          if (++warmFails > 6) { stopWarm(); return; }
           warmStep();
         };
         var grab = function () {
           if (done || !warming) return;
-          createImageBitmap(video, { resizeWidth: CW, resizeHeight: CH, resizeQuality: "high" })
+          createImageBitmap(wv, { resizeWidth: CW, resizeHeight: CH, resizeQuality: "high" })
             .then(function (bm) { if (!frames[i]) frames[i] = bm; })
             .catch(function () { warmSkip[i] = true; })
             .then(function () { if (done) return; done = true; if (warming) setTimeout(warmStep, 0); });
         };
         var onSeeked = function () {
-          video.removeEventListener("seeked", onSeeked);
+          wv.removeEventListener("seeked", onSeeked);
           if (done || !warming) return;
-          try { video.requestVideoFrameCallback(function () { grab(); }); } catch (e) { grab(); }
+          if (wv.readyState >= 2) grab();
+          else setTimeout(function () { if (wv.readyState >= 2) grab(); else fail(); }, 120);
         };
-        video.addEventListener("seeked", onSeeked);
-        warmTimer = setTimeout(function () { video.removeEventListener("seeked", onSeeked); fail(); }, 1500);
-        try { video.currentTime = t; } catch (e) { video.removeEventListener("seeked", onSeeked); fail(); }
+        wv.addEventListener("seeked", onSeeked);
+        warmTimer = setTimeout(function () { wv.removeEventListener("seeked", onSeeked); fail(); }, 2000);
+        try { wv.currentTime = t; } catch (e) { wv.removeEventListener("seeked", onSeeked); fail(); }
       }
 
       // ================================================================
@@ -1560,13 +1576,11 @@
       box.addEventListener("pointerdown", function (e) {
         if (failed || !ready || !dur()) return;
         if (e.pointerType === "mouse" && e.button !== 0) return;
-        var wasWarming = warming;
-        tapAfterWarm = wasWarming;
-        if (warming) stopWarm(false);      // a imagem por cima continua sendo a do ponto de partida
+        if (warming) stopWarm();           // o preparo usa a cópia invisível: o vídeo visível não mudou
         dragging = true; moved = false;
         safePause();                       // pausa já no toque/clique, antes de mover
         startX = e.clientX;
-        startT = settling ? targetT : (wasWarming ? warmHome : video.currentTime);
+        startT = settling ? targetT : video.currentTime;
         if (!settling) shownT = startT;
         targetT = startT;
         settling = false;
@@ -1588,7 +1602,7 @@
         if (!dragging) return;
         dragging = false;
         box.classList.remove("is-dragging"); // a dica volta assim que solta
-        if (moved || tapAfterWarm) { settling = true; settleSince = 0; kick(); }
+        if (moved) { settling = true; settleSince = 0; kick(); }
         else safePlay();                   // foi só um toque (vídeo parado: nada muda)
       }
       box.addEventListener("pointerup", end);
