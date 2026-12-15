@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <!-- ============================================================
-     Catálogo Bonniart · versão #68 (entrega #68)
+     Catálogo Bonniart · versão #70 (entrega #70)
+     #70: Personalizados e Exemplos: vitrine de exemplos primeiro; "Como funciona o sob
+          medida" e "Medidas de referência" vêm logo abaixo.
+     #69: vídeos interativos parados no quadro inicial (sem tocar sozinhos), girando só
+          com o arraste; quadros do giro preparados em segundo plano sem mudar a imagem;
+          dica "Arraste para girar" maior, com setas animadas e sem desfoque por trás.
      #68: vermelhos ainda mais escuros: textos #9a2431, botões #6b0e1b (hover #520a14).
      #67: todos os botões e textos vermelhos em tons mais escuros (carmim #b8323f nos
           textos, bordô #8a1424 nos botões); botões dos cards e campos a preencher sólidos.
@@ -393,10 +398,18 @@
   .vid video::-webkit-media-controls-enclosure{display:none !important}
   .vid video::-webkit-media-controls-panel{display:none !important}
   .vid video::-webkit-media-controls-start-playback-button{display:none !important;-webkit-appearance:none}
-  .vid-hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:11.5px;font-weight:500;color:var(--ink);background:rgba(13,11,16,.6);border:1px solid var(--line-2);border-radius:999px;padding:4px 11px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:none;opacity:0;transition:opacity .3s}
-  .vid-hint svg{width:14px;height:14px}
+  /* Dica de arraste: pílula escura e nítida no rodapé do vídeo (sobre a base, longe
+     do rosto da peça), com as setas ↔ balançando de leve para indicar o gesto.
+     Some só enquanto arrasta e volta ao soltar. Sem desfoque por trás. */
+  .vid-hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:7px;max-width:calc(100% - 20px);white-space:nowrap;font-size:12.5px;font-weight:600;letter-spacing:.01em;color:#fff;background:rgba(20,5,8,.82);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:6px 13px 6px 10px;box-shadow:0 6px 18px -8px rgba(0,0,0,.8);pointer-events:none;opacity:0;transition:opacity .25s}
+  .vid-hint svg{width:17px;height:17px;flex-shrink:0}
   .vid.is-ready .vid-hint{opacity:1}
+  .vid.is-ready .vid-hint svg{animation:hintNudge 1.8s ease-in-out infinite}
   .vid.is-ready.is-dragging .vid-hint{opacity:0}
+  .vid.is-dragging{cursor:grabbing}
+  @keyframes hintNudge{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+  @media (prefers-reduced-motion:reduce){.vid.is-ready .vid-hint svg{animation:none}}
+  @media (max-width:380px){.vid-hint{font-size:11.5px;padding:5px 11px 5px 8px}.vid-hint svg{width:15px;height:15px}}
   .vid-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:12px;text-align:center;font-size:13px;color:var(--ink-3)}
   .vid.is-error{cursor:default}
   .vid-msg[hidden]{display:none}
@@ -436,6 +449,8 @@
   .checklist li::before{content:"";width:18px;height:18px;flex-shrink:0;margin-top:3px;border-radius:50%;background:var(--accent-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9a8f5' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center/12px no-repeat}
   .note{font-size:13px;color:var(--ink-3);margin-top:16px}
   .sub-head{font-size:20px;margin:56px 0 20px}
+  .sub-head.sub-first{margin-top:0}            /* vitrine logo abaixo do título da seção */
+  #personalizados .grid + .custom-box{margin-top:56px}
   @media (max-width:760px){.custom-box{grid-template-columns:minmax(0,1fr);padding:24px}}
 
   /* ---------- Como trabalhamos ---------- */
@@ -526,7 +541,7 @@
       <span class="logo-mark logo-img-mark" aria-hidden="true"></span>
       <span class="logo-word" aria-hidden="true"></span><span class="sr-only">Bonniart</span>
     </a>
-    <span class="ver" title="Versão do site">#68</span>
+    <span class="ver" title="Versão do site">#70</span>
     <!-- Trilha do ateliê (vídeo único do YouTube, em loop) no canto direito do topo, à direita do Contato.
          A Trilha tenta começar sozinha assim que o navegador permitir (primeira
          interação ou rolagem); fechar/pausar pela Trilha impede que volte sozinha.
@@ -651,11 +666,11 @@
              virada com o último quadro, para não piscar.
              Arraste na horizontal para girar para frente e para trás. -->
         <div class="vid" data-vid>
-          <video muted autoplay loop playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="Koya girando">
+          <video muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="Koya girando">
             <source src="videos/planeta-tierra-3d.mp4" type="video/mp4">
           </video>
           <canvas class="vid-cover" aria-hidden="true"></canvas>
-          <span class="vid-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M4 12h16"/></svg>Arraste para girar</span>
+          <span class="vid-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M4 12h16"/></svg>Arraste para girar</span>
           <p class="vid-msg" hidden>Vídeo do Koya em breve</p>
         </div>
         <div class="card-body">
@@ -850,6 +865,60 @@
       <span class="count">4 exemplos</span>
     </div>
 
+    <!-- 4 exemplos de peças personalizadas -->
+    <h3 class="sub-head sub-first">Exemplos de personalizados</h3>
+    <div class="grid">
+      <!-- Exemplo -->
+      <article class="card">
+        <!-- Vídeo do Pequeno Príncipe: arquivo em videos/pequeno-principe.mp4 (editado e enviado pela Bonniart).
+             Ao trocar o arquivo, aumente o número de ?v= para o navegador não usar o vídeo antigo.
+             Mesmo comportamento do Koya: automático, em loop sem piscada, giro por arraste. -->
+        <div class="vid" data-vid>
+          <video muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="Pequeno Príncipe girando">
+            <source src="videos/pequeno-principe.mp4?v=61" type="video/mp4">
+          </video>
+          <canvas class="vid-cover" aria-hidden="true"></canvas>
+          <span class="vid-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M4 12h16"/></svg>Arraste para girar</span>
+          <p class="vid-msg" hidden>Vídeo do Pequeno Príncipe em breve</p>
+        </div>
+        <div class="card-body">
+          <h3>Pequeno Príncipe + Base customizada</h3>
+          <div class="card-meta"><span class="card-obs">Tamanho: ~12 cm</span></div>
+          <a class="card-cta" href="#contato" data-pedido="um personalizado parecido com o Pequeno Príncipe">Quero um assim</a>
+        </div>
+      </article>
+      <!-- Exemplo -->
+      <article class="card">
+        <div class="foto" data-src="img/personalizado-2.jpg" data-label="Personalizado 2"></div>
+        <div class="card-body">
+          <h3><span class="ph">[Nome da peça]</span></h3>
+          <p class="card-desc"><span class="ph">[O que foi pedido e como ficou]</span></p>
+          <div class="card-meta"><span class="card-obs">Tamanho: ~<span class="ph">[__]</span> cm</span></div>
+          <a class="card-cta" href="#contato" data-pedido="um personalizado parecido com o exemplo 2">Quero um assim</a>
+        </div>
+      </article>
+      <!-- Exemplo -->
+      <article class="card">
+        <div class="foto" data-src="img/personalizado-3.jpg" data-label="Personalizado 3"></div>
+        <div class="card-body">
+          <h3><span class="ph">[Nome da peça]</span></h3>
+          <p class="card-desc"><span class="ph">[O que foi pedido e como ficou]</span></p>
+          <div class="card-meta"><span class="card-obs">Tamanho: ~<span class="ph">[__]</span> cm</span></div>
+          <a class="card-cta" href="#contato" data-pedido="um personalizado parecido com o exemplo 3">Quero um assim</a>
+        </div>
+      </article>
+      <!-- Exemplo -->
+      <article class="card">
+        <div class="foto" data-src="img/personalizado-4.jpg" data-label="Personalizado 4"></div>
+        <div class="card-body">
+          <h3><span class="ph">[Nome da peça]</span></h3>
+          <p class="card-desc"><span class="ph">[O que foi pedido e como ficou]</span></p>
+          <div class="card-meta"><span class="card-obs">Tamanho: ~<span class="ph">[__]</span> cm</span></div>
+          <a class="card-cta" href="#contato" data-pedido="um personalizado parecido com o exemplo 4">Quero um assim</a>
+        </div>
+      </article>
+    </div>
+
     <!-- Como funciona a encomenda sob medida -->
     <div class="custom-box">
       <div>
@@ -891,60 +960,6 @@
       </div>
     </div>
     <p class="note">Medidas aproximadas, da cabeça aos pés. Valores de referência; acessórios e detalhes extras são orçados à parte.</p>
-
-    <!-- 4 exemplos de peças personalizadas -->
-    <h3 class="sub-head">Exemplos de personalizados</h3>
-    <div class="grid">
-      <!-- Exemplo -->
-      <article class="card">
-        <!-- Vídeo do Pequeno Príncipe: arquivo em videos/pequeno-principe.mp4 (editado e enviado pela Bonniart).
-             Ao trocar o arquivo, aumente o número de ?v= para o navegador não usar o vídeo antigo.
-             Mesmo comportamento do Koya: automático, em loop sem piscada, giro por arraste. -->
-        <div class="vid" data-vid>
-          <video muted autoplay loop playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="Pequeno Príncipe girando">
-            <source src="videos/pequeno-principe.mp4?v=61" type="video/mp4">
-          </video>
-          <canvas class="vid-cover" aria-hidden="true"></canvas>
-          <span class="vid-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M4 12h16"/></svg>Arraste para girar</span>
-          <p class="vid-msg" hidden>Vídeo do Pequeno Príncipe em breve</p>
-        </div>
-        <div class="card-body">
-          <h3>Pequeno Príncipe + Base customizada</h3>
-          <div class="card-meta"><span class="card-obs">Tamanho: ~12 cm</span></div>
-          <a class="card-cta" href="#contato" data-pedido="um personalizado parecido com o Pequeno Príncipe">Quero um assim</a>
-        </div>
-      </article>
-      <!-- Exemplo -->
-      <article class="card">
-        <div class="foto" data-src="img/personalizado-2.jpg" data-label="Personalizado 2"></div>
-        <div class="card-body">
-          <h3><span class="ph">[Nome da peça]</span></h3>
-          <p class="card-desc"><span class="ph">[O que foi pedido e como ficou]</span></p>
-          <div class="card-meta"><span class="card-obs">Tamanho: ~<span class="ph">[__]</span> cm</span></div>
-          <a class="card-cta" href="#contato" data-pedido="um personalizado parecido com o exemplo 2">Quero um assim</a>
-        </div>
-      </article>
-      <!-- Exemplo -->
-      <article class="card">
-        <div class="foto" data-src="img/personalizado-3.jpg" data-label="Personalizado 3"></div>
-        <div class="card-body">
-          <h3><span class="ph">[Nome da peça]</span></h3>
-          <p class="card-desc"><span class="ph">[O que foi pedido e como ficou]</span></p>
-          <div class="card-meta"><span class="card-obs">Tamanho: ~<span class="ph">[__]</span> cm</span></div>
-          <a class="card-cta" href="#contato" data-pedido="um personalizado parecido com o exemplo 3">Quero um assim</a>
-        </div>
-      </article>
-      <!-- Exemplo -->
-      <article class="card">
-        <div class="foto" data-src="img/personalizado-4.jpg" data-label="Personalizado 4"></div>
-        <div class="card-body">
-          <h3><span class="ph">[Nome da peça]</span></h3>
-          <p class="card-desc"><span class="ph">[O que foi pedido e como ficou]</span></p>
-          <div class="card-meta"><span class="card-obs">Tamanho: ~<span class="ph">[__]</span> cm</span></div>
-          <a class="card-cta" href="#contato" data-pedido="um personalizado parecido com o exemplo 4">Quero um assim</a>
-        </div>
-      </article>
-    </div>
   </div>
 </section>
 
@@ -1108,7 +1123,7 @@
 </button>
 
 <script>
-/* Catálogo Bonniart · versão #68 */
+/* Catálogo Bonniart · versão #70 */
 (function () {
   "use strict";
 
@@ -1209,7 +1224,9 @@
       video.controls = false;
       video.removeAttribute("controls");
       video.loop = true; // reserva; a virada sem piscar é feita abaixo, antes do fim
-      if (reduce) { video.autoplay = false; video.removeAttribute("autoplay"); }
+      // Vídeos parados: mostram o quadro inicial (frente da peça) e só giram com o arraste.
+      var STATIC = true;
+      video.autoplay = false; video.removeAttribute("autoplay");
 
       var srcEl = video.querySelector("source");
       var SRC = srcEl ? srcEl.getAttribute("src") : (video.getAttribute("src") || "");
@@ -1229,7 +1246,7 @@
       function circDiff(a, b, d) { var x = Math.abs(a - b) % d; return Math.min(x, d - x); }
       function safePause() { try { video.pause(); } catch (e) {} }
       function safePlay() {
-        if (reduce || failed || !ready || !visible || dragging || settling) return;
+        if (STATIC || reduce || failed || !ready || !visible || dragging || settling) return;
         try {
           var pr = video.play();
           if (pr && typeof pr.catch === "function") pr.catch(function () {
@@ -1255,6 +1272,9 @@
         if (msg) msg.hidden = true;
         initCache();
         safePlay();
+        // alguns celulares só pintam o 1º quadro de um vídeo parado depois de uma busca
+        if (STATIC && video.paused && video.currentTime === 0) { try { video.currentTime = 0.001; } catch (e) {} }
+        setTimeout(startWarm, 400);
       }
       function showFail() {
         failed = true; ready = false;
@@ -1338,7 +1358,7 @@
       function slotOf(t, d) { return Math.min(NF - 1, Math.floor(wrap(t, d) / d * NF)); }
       function onVideoFrame(now, meta) {
         var d = dur();
-        if (d && frames && !dragging && !settling && !loopJumping && !capBusy && !video.paused) {
+        if (d && frames && !warming && !loopJumping && !capBusy && (STATIC || (!dragging && !settling && !video.paused))) {
           var idx = slotOf(meta && typeof meta.mediaTime === "number" ? meta.mediaTime : video.currentTime, d);
           if (!frames[idx]) {
             capBusy = true;
@@ -1390,6 +1410,75 @@
         } else {
           requestAnimationFrame(function () { requestAnimationFrame(function () { if (!dragging) hideCover(); }); });
         }
+      }
+
+      // ----------------------------------------------------------------
+      // Preparo em segundo plano (vídeo parado): a imagem do quadro inicial
+      // fica fixa por cima, enquanto o vídeo, por baixo, passa pelos pontos
+      // da volta e guarda cada quadro. Assim o primeiro arraste já é direto.
+      // Para na hora se a pessoa tocar no vídeo ou se ele sair da tela.
+      // ----------------------------------------------------------------
+      var warming = false, warmHome = 0, warmTimer = 0, warmSkip = null, warmFails = 0, tapAfterWarm = false;
+      function coverFromVideo() {
+        if (!ctx || !video.videoWidth) return false;
+        try {
+          var w = CW || video.videoWidth, h = CH || video.videoHeight;
+          if (cover.width !== w) cover.width = w;
+          if (cover.height !== h) cover.height = h;
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(video, 0, 0, w, h);
+          cover.classList.add("on");
+          return true;
+        } catch (e) { return false; }
+      }
+      function nextMissing() {
+        for (var i = 0; i < NF; i++) if (!frames[i] && !(warmSkip && warmSkip[i])) return i;
+        return -1;
+      }
+      function startWarm() {
+        if (!STATIC || warming || !canCache || !frames || !NF || !ready || failed || !visible) return;
+        if (dragging || settling || noSeek || video.readyState < 2 || video.seeking) return;
+        if (!warmSkip) warmSkip = new Array(NF);
+        if (nextMissing() < 0) return;
+        if (!coverFromVideo()) return;
+        warming = true; warmHome = video.currentTime;
+        warmStep();
+      }
+      function stopWarm(goHome) {
+        warming = false; clearTimeout(warmTimer);
+        if (goHome) {
+          try { video.currentTime = warmHome; } catch (e) {}
+          hideCoverAfterPaint();
+        }
+      }
+      function warmStep() {
+        clearTimeout(warmTimer);
+        if (!warming) return;
+        if (!visible) { stopWarm(true); return; }
+        var d = dur(), i = nextMissing();
+        if (!d || i < 0) { stopWarm(true); return; }
+        var t = seekable((i + 0.5) / NF * d, d), done = false;
+        var fail = function () {
+          if (done || !warming) return; done = true;
+          warmSkip[i] = true;
+          if (++warmFails > 6) { stopWarm(true); return; }
+          warmStep();
+        };
+        var grab = function () {
+          if (done || !warming) return;
+          createImageBitmap(video, { resizeWidth: CW, resizeHeight: CH, resizeQuality: "high" })
+            .then(function (bm) { if (!frames[i]) frames[i] = bm; })
+            .catch(function () { warmSkip[i] = true; })
+            .then(function () { if (done) return; done = true; if (warming) setTimeout(warmStep, 0); });
+        };
+        var onSeeked = function () {
+          video.removeEventListener("seeked", onSeeked);
+          if (done || !warming) return;
+          try { video.requestVideoFrameCallback(function () { grab(); }); } catch (e) { grab(); }
+        };
+        video.addEventListener("seeked", onSeeked);
+        warmTimer = setTimeout(function () { video.removeEventListener("seeked", onSeeked); fail(); }, 1500);
+        try { video.currentTime = t; } catch (e) { video.removeEventListener("seeked", onSeeked); fail(); }
       }
 
       // ================================================================
@@ -1459,7 +1548,8 @@
           if (aligned) {
             settling = false; lastFrame = 0; settleSince = 0;
             hideCoverAfterPaint();   // tira a cópia só quando o vídeo já mostra o quadro
-            safePlay();              // retoma o giro automático
+            safePlay();              // (vídeo parado: fica no quadro onde a pessoa soltou)
+            setTimeout(startWarm, 600); // completa os quadros que ainda faltam
             return;
           }
         }
@@ -1470,10 +1560,13 @@
       box.addEventListener("pointerdown", function (e) {
         if (failed || !ready || !dur()) return;
         if (e.pointerType === "mouse" && e.button !== 0) return;
+        var wasWarming = warming;
+        tapAfterWarm = wasWarming;
+        if (warming) stopWarm(false);      // a imagem por cima continua sendo a do ponto de partida
         dragging = true; moved = false;
         safePause();                       // pausa já no toque/clique, antes de mover
         startX = e.clientX;
-        startT = settling ? targetT : video.currentTime;
+        startT = settling ? targetT : (wasWarming ? warmHome : video.currentTime);
         if (!settling) shownT = startT;
         targetT = startT;
         settling = false;
@@ -1495,8 +1588,8 @@
         if (!dragging) return;
         dragging = false;
         box.classList.remove("is-dragging"); // a dica volta assim que solta
-        if (moved) { settling = true; settleSince = 0; kick(); }
-        else safePlay();                   // foi só um toque: volta a girar sozinho
+        if (moved || tapAfterWarm) { settling = true; settleSince = 0; kick(); }
+        else safePlay();                   // foi só um toque (vídeo parado: nada muda)
       }
       box.addEventListener("pointerup", end);
       box.addEventListener("pointercancel", end);
@@ -1550,7 +1643,7 @@
         new IntersectionObserver(function (es) {
           es.forEach(function (en) {
             visible = en.isIntersecting;
-            if (visible) safePlay(); else safePause();
+            if (visible) { safePlay(); setTimeout(startWarm, 300); } else safePause();
           });
         }, { threshold: 0.1 }).observe(box);
       }
