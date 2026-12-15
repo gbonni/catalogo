@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <!-- ============================================================
-     Catálogo Bonniart · versão #54 (entrega #54)
+     Catálogo Bonniart · versão #56 (entrega #56)
+     #56: vídeo do Pequeno Príncipe (vertical) enquadrado pelo topo, sem cortar a cabeça;
+          giro por arraste mais fluido: durante o arraste só desenha quadros já guardados
+          (sem pedir buscas ao vídeo a cada movimento) e alinha o vídeo uma vez ao soltar.
+     #55: card do Pequeno Príncipe sem descrição.
      #54: descrição do Pequeno Príncipe trocada pela do personagem.
      #53: descrição curta do Pequeno Príncipe.
      #52: título do card: "Pequeno Príncipe + Base customizada".
@@ -364,6 +368,12 @@
   .vid-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:12px;text-align:center;font-size:13px;color:var(--ink-3)}
   .vid.is-error{cursor:default}
   .vid-msg[hidden]{display:none}
+  /* Vídeo vertical (ex.: Pequeno Príncipe): mostra o vídeo inteiro na largura que
+     couber, alinhado pelo topo, exibindo do alto da peça até --vid-show da altura
+     (0.82 = 82%); as laterais usam a cor da parede do vídeo e o vídeo se funde nelas.
+     --vid-ar (largura/altura do vídeo) é medido pelo script. */
+  .vid-retrato{--vid-ar:.679;--vid-show:.82;background:linear-gradient(90deg,var(--vid-side-l,#aca5a1) 0 50%,var(--vid-side-r,#bdb6b1) 50% 100%)}
+  .vid-retrato video,.vid-retrato .vid-cover{inset:auto;top:0;height:calc(100% / var(--vid-show));width:calc(100% * var(--vid-ar) / var(--vid-show));left:calc(50% - 50% * var(--vid-ar) / var(--vid-show));object-fit:cover;object-position:50% 0;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%)}
 
   /* ---------- Grade de produtos ---------- */
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:20px}
@@ -484,7 +494,7 @@
       <span class="logo-mark logo-img-mark" aria-hidden="true"></span>
       <span class="logo-word" aria-hidden="true"></span><span class="sr-only">Bonniart</span>
     </a>
-    <span class="ver" title="Versão do site">#54</span>
+    <span class="ver" title="Versão do site">#56</span>
     <!-- Trilha do ateliê (vídeo único do YouTube, em loop) no canto direito do topo, à direita do Contato.
          A Trilha tenta começar sozinha assim que o navegador permitir (primeira
          interação ou rolagem); fechar/pausar pela Trilha impede que volte sozinha.
@@ -836,7 +846,7 @@
         <!-- Vídeo do Pequeno Príncipe: arquivo em videos/pequeno-principe.mp4 (editado e enviado pela Bonniart).
              Ao trocar o arquivo, aumente o número de ?v= para o navegador não usar o vídeo antigo.
              Mesmo comportamento do Koya: automático, em loop sem piscada, giro por arraste. -->
-        <div class="vid" data-vid>
+        <div class="vid vid-retrato" data-vid>
           <video muted autoplay loop playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="Pequeno Príncipe girando">
             <source src="videos/pequeno-principe.mp4?v=50" type="video/mp4">
           </video>
@@ -846,7 +856,6 @@
         </div>
         <div class="card-body">
           <h3>Pequeno Príncipe + Base customizada</h3>
-          <p class="card-desc">O menino de um pequeno asteroide que viaja pelo universo no clássico de Antoine de Saint-Exupéry, sempre curioso e cheio de perguntas.</p>
           <div class="card-meta"><span class="card-obs">Tamanho: ~12 cm</span></div>
           <a class="card-cta" href="#contato" data-pedido="um personalizado parecido com o Pequeno Príncipe">Quero um assim</a>
         </div>
@@ -1055,7 +1064,7 @@
 </button>
 
 <script>
-/* Catálogo Bonniart · versão #54 */
+/* Catálogo Bonniart · versão #56 */
 (function () {
   "use strict";
 
@@ -1244,6 +1253,14 @@
         video.addEventListener(ev, function () { if (video.readyState >= 2) setReady(); });
       });
       video.addEventListener("loadedmetadata", initCache);
+      // vídeo vertical: informa a proporção real ao CSS (enquadramento pelo topo)
+      function fitRetrato() {
+        if (!box.classList.contains("vid-retrato")) return;
+        var vw = video.videoWidth, vh = video.videoHeight;
+        if (vw && vh) box.style.setProperty("--vid-ar", String(Math.min(1, vw / vh)));
+      }
+      video.addEventListener("loadedmetadata", fitRetrato);
+      if (video.readyState >= 1) fitRetrato();
       // voltou pelo botão "voltar" (cache de página) ou a aba foi reaberta
       window.addEventListener("pageshow", function (e) {
         if (e.persisted) {
@@ -1297,7 +1314,8 @@
       function cachedFrame(t, d) {
         if (!frames || !NF) return null;
         var i = slotOf(t, d);
-        for (var k = 0; k <= 2; k++) {
+        var reach = Math.max(2, Math.round(NF / 24)); // até ~4% da volta de distância
+        for (var k = 0; k <= reach; k++) {
           var a = frames[(i + k) % NF]; if (a) return a;
           var b = frames[(i - k + NF) % NF]; if (b) return b;
         }
@@ -1315,6 +1333,14 @@
       }
       function hideCover() { if (cover) cover.classList.remove("on"); }
       function hideCoverAfterPaint() {
+        // vídeo ainda buscando o quadro (comum em arquivos grandes): espera terminar
+        if (video.seeking) {
+          var waited = false;
+          var go = function () { if (waited) return; waited = true; video.removeEventListener("seeked", go); hideCoverAfterPaint(); };
+          video.addEventListener("seeked", go);
+          setTimeout(go, 1500);
+          return;
+        }
         if (video.requestVideoFrameCallback) {
           var done = false;
           var fin = function () { if (!done) { done = true; if (!dragging && !settling && !loopJumping) hideCover(); } };
@@ -1331,13 +1357,30 @@
       // hora de desenhar/buscar, então a virada fim→início é contínua.
       // Uma busca por vez no <video>, com trava de segurança de 250 ms.
       // ================================================================
-      function seekDone() { seekBusy = false; clearTimeout(seekTimer); }
+      // Se o servidor não deixa o vídeo pular para um ponto (a busca "cai" em
+      // outro lugar), para de insistir: o giro segue só com os quadros guardados.
+      var seekWanted = -1, seekMiss = 0, noSeek = false;
+      function seekDone() {
+        seekBusy = false; clearTimeout(seekTimer);
+        if (seekWanted >= 0 && !video.seeking) {
+          var d = dur();
+          if (d && circDiff(video.currentTime, seekWanted, d) > 0.3) { if (++seekMiss >= 3) noSeek = true; }
+          else seekMiss = 0;
+          seekWanted = -1;
+        }
+      }
       video.addEventListener("seeked", seekDone);
+      // Perto do fim, o navegador trata a busca como "chegou ao fim" e volta ao
+      // começo; então os últimos instantes da volta são buscados como início.
+      function seekable(t, d) { return t > d - 0.12 ? 0 : t; }
       function seekTo(t) {
         if (seekBusy) return;
         var d = dur(); if (!d) return;
+        t = seekable(t, d);
+        if (noSeek) return;
         if (circDiff(t, video.currentTime, d) < MIN_STEP) return;
         seekBusy = true;
+        seekWanted = t;
         clearTimeout(seekTimer);
         seekTimer = setTimeout(seekDone, 250);
         try { video.currentTime = t; } catch (e) { seekDone(); }
@@ -1350,9 +1393,11 @@
         var t = wrap(targetT, d);
         var bm = (dragging || settling) ? cachedFrame(t, d) : null;
         if (bm && drawCover(bm)) {
-          // quadro do cache: resposta imediata, sem atraso
+          // quadro do cache: resposta imediata. Durante o arraste o vídeo não é
+          // buscado a cada movimento (em vídeos grandes isso trava); ele é
+          // alinhado uma vez só, ao soltar.
           shownT = targetT;
-          seekTo(t);
+          if (!dragging) seekTo(t);
         } else {
           // sem cache ainda: aproxima rápido do alvo, buscando um quadro por vez
           hideCover();
@@ -1363,8 +1408,8 @@
         }
         if (!dragging && settling) {
           if (!settleSince) settleSince = now;
-          var aligned = shownT === targetT && !seekBusy && circDiff(video.currentTime, t, d) < MIN_STEP * 2;
-          if (now - settleSince > 700) aligned = true; // trava: se o vídeo não alinhar, segue mesmo assim
+          var aligned = shownT === targetT && !seekBusy && circDiff(video.currentTime, seekable(t, d), d) < MIN_STEP * 2;
+          if (noSeek || now - settleSince > 1500) aligned = true; // trava: se o vídeo não alinhar, segue mesmo assim
           if (aligned) {
             settling = false; lastFrame = 0; settleSince = 0;
             hideCoverAfterPaint();   // tira a cópia só quando o vídeo já mostra o quadro
